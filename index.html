@@ -8,7 +8,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon-512.png" />
 <meta name="theme-color" content="#07090d" />
+<meta name="color-scheme" content="dark" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Dojo Rain" />
 <style>
   * {
@@ -21,14 +24,16 @@
   }
 
   :root {
-    --btn: min(13.5vw, 10.5vh, 62px);
+    --btn: min(11vh, 9.5vw, 56px);
     --gap: 7px;
     --stick-accent: #f59e0b;
   }
 
   html, body {
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    width: 100dvw;
+    height: 100vh;
+    height: 100dvh;
     background: #07090d;
     color: #f4f1ea;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -39,61 +44,84 @@
   body {
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
+    align-items: center;
+    justify-content: center;
   }
 
   #stage {
-    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
     min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2px;
+    padding: 0;
     position: relative;
   }
 
+  /* Permanent Landscape-First Widescreen Container (with full iframe/compiler fallbacks) */
   #game-wrap {
     position: relative;
-    width: min(99.4vw, calc(99.2dvh * 16 / 9));
-    max-width: 1720px;
-    max-height: 99.2dvh;
-    aspect-ratio: 16 / 9;
+    width: 100%;
+    height: 100%;
+    width: 100vw;
+    height: 100vh;
+    width: 100dvw;
+    height: 100dvh;
+    max-width: 100%;
+    max-height: 100%;
     background: #0c1017;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
-    border: 1px solid #262e3d;
-    border-radius: 6px;
     overflow: hidden;
+  }
+
+  @media (pointer: fine) and (min-width: 1024px) {
+    #stage {
+      padding: 2px;
+    }
+    #game-wrap {
+      width: min(99.4vw, calc(99.2vh * 16 / 9));
+      height: min(99.2vh, calc(99.4vw * 9 / 16));
+      max-width: 1720px;
+      max-height: 99.2vh;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+      border: 1px solid #262e3d;
+      border-radius: 6px;
+    }
   }
 
   canvas {
     width: 100%;
     height: 100%;
     display: block;
+    object-fit: cover;
   }
 
   /* ---------- HUD ---------- */
   #hud {
     position: absolute;
-    top: 10px;
-    left: 14px;
-    right: 14px;
+    top: max(8px, env(safe-area-inset-top));
+    left: max(14px, calc(10px + env(safe-area-inset-left)));
+    right: max(14px, calc(10px + env(safe-area-inset-right)));
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 12px;
+    gap: 10px;
     pointer-events: none;
     z-index: 4;
   }
-  .fighter-hud { flex: 1; max-width: 36%; }
+  #hud.hidden { display: none !important; }
+
+  .fighter-hud { flex: 1; max-width: 37%; min-width: 0; }
   .fighter-hud.right { text-align: right; }
   .fighter-name {
-    font-size: clamp(10px, 1.5vw, 17px);
+    font-size: clamp(10px, 1.45vw, 16px);
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.10em;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .fighter-name span {
     font-weight: 500;
@@ -103,7 +131,7 @@
   }
   .bar-outer {
     width: 100%;
-    height: clamp(9px, 1.4vw, 14px);
+    height: clamp(9px, 1.35vw, 14px);
     background: rgba(10, 13, 18, 0.85);
     border: 1.5px solid #455166;
     border-radius: 3px;
@@ -114,12 +142,12 @@
   #hp-p1 { background: linear-gradient(90deg, #2d7ff9, #67b7ff); }
   #hp-p2 { background: linear-gradient(90deg, #ff6b4a, #d93829); margin-left: auto; }
   #hp-p1.theme-hanuman { background: linear-gradient(90deg, #ea580c, #f59e0b, #fde047); }
-  #hp-p1.theme-kamo    { background: linear-gradient(90deg, #0d9488, #2dd4bf, #fde047); }
-  #hp-p1.theme-kai     { background: linear-gradient(90deg, #d93829, #ff6b4a); }
-  #hp-p2.theme-nishal  { background: linear-gradient(90deg, #67b7ff, #2d7ff9); }
+  #hp-p1.theme-kamo { background: linear-gradient(90deg, #0d9488, #2dd4bf, #fde047); }
+  #hp-p1.theme-kai { background: linear-gradient(90deg, #d93829, #ff6b4a); }
+  #hp-p2.theme-nishal { background: linear-gradient(90deg, #67b7ff, #2d7ff9); }
   #hp-p2.theme-hanuman { background: linear-gradient(90deg, #fde047, #f59e0b, #ea580c); }
-  #hp-p2.theme-kamo    { background: linear-gradient(90deg, #fde047, #2dd4bf, #0d9488); }
-  #hp-p2.healing       { background: linear-gradient(90deg, #4ade80, #a3e635); }
+  #hp-p2.theme-kamo { background: linear-gradient(90deg, #fde047, #2dd4bf, #0d9488); }
+  #hp-p2.healing { background: linear-gradient(90deg, #4ade80, #a3e635); }
 
   .stamina-row {
     margin-top: 3px;
@@ -166,15 +194,15 @@
   }
 
   .pips-row {
-    margin-top: 5px;
+    margin-top: 4px;
     display: flex;
     align-items: center;
     gap: 6px;
   }
   .fighter-hud.right .pips-row { flex-direction: row-reverse; }
   .pip {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: rgba(10, 13, 18, 0.82);
     border: 1.5px solid #53617a;
@@ -195,19 +223,21 @@
 
   #center-hud {
     text-align: center;
-    min-width: 132px;
+    min-width: 108px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    flex-shrink: 0;
   }
   #round-label {
-    font-size: 10px;
-    letter-spacing: 0.2em;
+    font-size: clamp(9px, 1.1vw, 10px);
+    letter-spacing: 0.18em;
     color: #e6c15c;
     font-weight: 800;
+    white-space: nowrap;
   }
   #timer {
-    font-size: clamp(18px, 2.8vw, 32px);
+    font-size: clamp(17px, 2.6vw, 30px);
     font-weight: 900;
     line-height: 1.05;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
@@ -215,15 +245,15 @@
   .hud-actions {
     margin-top: 4px;
     display: flex;
-    gap: 5px;
+    gap: 6px;
     pointer-events: auto;
   }
   .hud-btn {
-    width: 28px;
-    height: 24px;
+    width: 30px;
+    height: 26px;
     border-radius: 5px;
     border: 1px solid rgba(255, 255, 255, 0.26);
-    background: rgba(14, 18, 28, 0.78);
+    background: rgba(14, 18, 28, 0.82);
     color: #e2e8f0;
     font-size: 12px;
     font-weight: 700;
@@ -239,51 +269,17 @@
   }
   .hud-btn:active { transform: scale(0.93); }
 
-  /* ---------- Portrait Tip ---------- */
-  #rotate-tip {
-    display: none;
-    position: absolute;
-    bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 8;
-    background: rgba(14, 20, 32, 0.92);
-    border: 1px solid rgba(230, 193, 92, 0.55);
-    border-radius: 999px;
-    padding: 5px 10px 5px 12px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #f2cf6d;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-  }
-  #rotate-tip button {
-    background: none;
-    border: none;
-    color: #9aa7bd;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    padding: 0 2px;
-  }
-  #rotate-tip .go-land {
-    color: #7fd8ff;
-    font-size: 11px;
-  }
-
   /* ---------- Main Menu Overlay ---------- */
   #overlay {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, rgba(13, 18, 27, 0.82), rgba(7, 9, 13, 0.96));
+    background: radial-gradient(circle at center, rgba(13, 18, 27, 0.86), rgba(7, 9, 13, 0.97));
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     text-align: center;
-    padding: 14px;
+    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     z-index: 20;
     overflow-y: auto;
   }
@@ -293,29 +289,29 @@
     font-size: clamp(9px, 1.05vw, 11px);
     letter-spacing: 0.28em;
     color: #e6c15c;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     font-weight: 700;
   }
   h1 {
-    font-size: clamp(24px, 4.6vw, 52px);
+    font-size: clamp(22px, 4.4vw, 48px);
     font-weight: 900;
     letter-spacing: 0.14em;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
     text-shadow: 0 6px 24px rgba(0, 0, 0, 0.9);
   }
   .matchup {
-    font-size: clamp(11px, 1.55vw, 17px);
+    font-size: clamp(11px, 1.45vw, 16px);
     font-weight: 700;
     letter-spacing: 0.16em;
     color: #c5d0e3;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .stats-bar {
     display: flex;
     gap: 16px;
-    font-size: clamp(10px, 1.15vw, 12px);
+    font-size: clamp(10px, 1.1vw, 12px);
     color: #9aa7bd;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     letter-spacing: 0.08em;
   }
   .stats-bar b { color: #7fd8ff; }
@@ -324,13 +320,15 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px 14px;
-    margin-bottom: 11px;
+    gap: 6px 12px;
+    margin-bottom: 10px;
   }
   .roster-group {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     background: rgba(16, 22, 34, 0.88);
     border: 1px solid #2e394e;
     border-radius: 999px;
@@ -347,11 +345,11 @@
     background: transparent;
     border: 1px solid transparent;
     color: #c5d0e3;
-    padding: 5px 11px;
+    padding: 4px 10px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: clamp(9.5px, 1.05vw, 11px);
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     cursor: pointer;
     transition: all 0.12s;
   }
@@ -380,13 +378,13 @@
   .diff-row {
     display: flex;
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
   .diff-btn {
     background: rgba(20, 26, 38, 0.88);
     border: 1px solid #3c4861;
     color: #c5d0e3;
-    padding: 6px 14px;
+    padding: 5px 14px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 800;
@@ -411,8 +409,8 @@
     color: #111318;
     border: none;
     border-radius: 6px;
-    padding: 11px 32px;
-    font-size: 14px;
+    padding: 10px 28px;
+    font-size: 13.5px;
     font-weight: 900;
     letter-spacing: 0.14em;
     cursor: pointer;
@@ -425,8 +423,8 @@
     color: #e2e8f0;
     border: 1px solid #45526e;
     border-radius: 6px;
-    padding: 11px 20px;
-    font-size: 13px;
+    padding: 10px 18px;
+    font-size: 12.5px;
     font-weight: 800;
     letter-spacing: 0.11em;
     cursor: pointer;
@@ -441,11 +439,11 @@
   #controls-modal {
     position: absolute;
     inset: 0;
-    background: rgba(7, 9, 13, 0.90);
+    background: rgba(7, 9, 13, 0.92);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 14px;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     z-index: 30;
   }
   #controls-modal.hidden { display: none; }
@@ -457,7 +455,7 @@
     background: linear-gradient(180deg, #131926, #0d111a);
     border: 1px solid #354159;
     border-radius: 10px;
-    padding: 16px 18px;
+    padding: 14px 18px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     text-align: left;
   }
@@ -465,12 +463,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     padding-bottom: 8px;
     border-bottom: 1px solid #263044;
   }
   .modal-header h3 {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 900;
     letter-spacing: 0.16em;
     color: #f2cf6d;
@@ -496,16 +494,16 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
-  @media (max-width: 620px) {
+  @media (max-width: 560px) {
     .ctrl-columns { grid-template-columns: 1fr; }
   }
   .ctrl-card {
     background: rgba(10, 14, 22, 0.8);
     border: 1px solid #283247;
     border-radius: 8px;
-    padding: 11px 13px;
+    padding: 10px 12px;
   }
   .ctrl-card-title {
     font-size: 11px;
@@ -521,8 +519,8 @@
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    font-size: 12px;
+    gap: 5px;
+    font-size: 11.5px;
     color: #d6deeb;
   }
   .ctrl-list li {
@@ -530,7 +528,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-bottom: 5px;
+    padding-bottom: 4px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .ctrl-list li:last-child { border-bottom: none; padding-bottom: 0; }
@@ -541,7 +539,7 @@
     border: 1px solid #414f6b;
     border-radius: 4px;
     padding: 2px 7px;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     color: #f2cf6d;
     letter-spacing: 0.05em;
@@ -550,7 +548,7 @@
   .ctrl-desc {
     text-align: right;
     color: #c5d0e3;
-    font-size: 11.5px;
+    font-size: 11px;
   }
 
   .modal-footer {
@@ -563,7 +561,7 @@
   #pause-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(7, 9, 13, 0.82);
+    background: rgba(7, 9, 13, 0.86);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -573,12 +571,12 @@
   }
   #pause-overlay.hidden { display: none; }
   #pause-overlay h2 {
-    font-size: 32px;
+    font-size: 30px;
     letter-spacing: 0.2em;
     color: #f2cf6d;
   }
 
-  /* ---------- 360° GTA-Style Touch Controls ---------- */
+  /* ---------- 360° GTA-Style Touch Controls (Landscape Native) ---------- */
   #touch-controls {
     position: absolute;
     left: 0;
@@ -587,7 +585,7 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    padding: 8px 16px 14px 16px;
+    padding: 8px max(16px, calc(14px + env(safe-area-inset-right))) max(12px, calc(10px + env(safe-area-inset-bottom))) max(16px, calc(14px + env(safe-area-inset-left)));
     pointer-events: none;
     z-index: 12;
   }
@@ -597,8 +595,8 @@
   #stick-zone {
     pointer-events: auto;
     position: relative;
-    width: clamp(110px, 21vh, 146px);
-    height: clamp(110px, 21vh, 146px);
+    width: clamp(102px, 23vh, 142px);
+    height: clamp(102px, 23vh, 142px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -633,9 +631,9 @@
     color: rgba(255, 255, 255, 0.32);
     pointer-events: none;
   }
-  .stick-dir.up    { top: 6px; left: 50%; transform: translateX(-50%); }
-  .stick-dir.down  { bottom: 6px; left: 50%; transform: translateX(-50%); }
-  .stick-dir.left  { left: 7px; top: 50%; transform: translateY(-50%); }
+  .stick-dir.up { top: 6px; left: 50%; transform: translateX(-50%); }
+  .stick-dir.down { bottom: 6px; left: 50%; transform: translateX(-50%); }
+  .stick-dir.left { left: 7px; top: 50%; transform: translateY(-50%); }
   .stick-dir.right { right: 7px; top: 50%; transform: translateY(-50%); }
 
   #stick-arc {
@@ -675,6 +673,7 @@
     height: calc(var(--btn) * 2.95);
   }
 
+  /* Scaled label typography so 6-char labels (ENERGY, PIERCE) never clip circle borders */
   .t-btn {
     pointer-events: auto;
     position: absolute;
@@ -685,13 +684,16 @@
     border: 2px solid rgba(255, 255, 255, 0.36);
     color: #fff;
     font-weight: 800;
-    font-size: clamp(9px, 1.5vw, 11px);
-    letter-spacing: 0.04em;
+    font-size: clamp(7.5px, calc(var(--btn) * 0.18), 10.5px);
+    letter-spacing: 0.02em;
+    padding: 0 2px;
+    overflow: hidden;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    line-height: 1.1;
+    line-height: 1;
     touch-action: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -705,7 +707,8 @@
     bottom: 0;
     width: calc(var(--btn) * 1.54);
     height: calc(var(--btn) * 1.54);
-    font-size: clamp(12px, 2vw, 15px);
+    font-size: clamp(11px, calc(var(--btn) * 0.25), 15px);
+    letter-spacing: 0.05em;
     border-width: 2.5px;
     border-color: #f2cf6d;
     color: #fff3b0;
@@ -752,49 +755,23 @@
     border-color: #9fe0ff;
   }
 
-  /* Mobile Portrait: taller clean dojo view + docked touch controls */
-  @media (pointer: coarse) and (orientation: portrait), (max-width: 760px) and (orientation: portrait) {
-    #stage {
-      flex: 0 0 auto;
-      padding: 0;
+  /* Compact short-height landscape phones */
+  @media (max-height: 440px) {
+    :root {
+      --btn: min(11.5vh, 48px);
     }
-    #game-wrap {
-      width: 100vw;
-      max-width: 100vw;
-      aspect-ratio: 4 / 3;
-      border-radius: 0;
-      border-left: none;
-      border-right: none;
+    #overlay {
+      justify-content: flex-start;
+      padding-top: max(8px, env(safe-area-inset-top));
     }
-    #touch-controls {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 10px 14px calc(16px + env(safe-area-inset-bottom)) 14px;
-      background: linear-gradient(180deg, rgba(7, 9, 13, 0), #07090d 28%);
-      --btn: min(14.5vw, 58px);
-    }
-    #rotate-tip { display: flex; }
+    h1 { font-size: clamp(20px, 4vw, 34px); }
+    .matchup { margin-bottom: 5px; }
+    .stats-bar { margin-bottom: 6px; }
+    .roster-wrap { margin-bottom: 6px; gap: 4px 8px; }
+    .diff-row { margin-bottom: 8px; }
+    button.primary, button.secondary { padding: 8px 18px; font-size: 12px; }
   }
 
-  /* Mobile Landscape: full-bleed dojo + corner overlays */
-  @media (pointer: coarse) and (orientation: landscape), (max-height: 540px) and (orientation: landscape) {
-    #stage { padding: 0; }
-    #game-wrap {
-      width: 100dvw;
-      height: 100dvh;
-      max-width: 100dvw;
-      max-height: 100dvh;
-      aspect-ratio: auto;
-      border: none;
-      border-radius: 0;
-    }
-    #touch-controls {
-      padding: 8px calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
-      --btn: min(11vh, 54px);
-    }
-  }
   .char-btn.active[data-char="ryu"] {
     background: rgba(177, 18, 28, 0.30);
     border-color: #f87171;
@@ -865,14 +842,14 @@
   /* ---------- Story Mode Ladder & Unlock Banner ---------- */
   #unlock-banner {
     display: none;
-    margin-bottom: 12px;
-    padding: 9px 18px;
+    margin-bottom: 10px;
+    padding: 8px 16px;
     border-radius: 8px;
     background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(253, 224, 71, 0.30), rgba(245, 158, 11, 0.22));
     border: 1.5px solid #fde047;
     box-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
     color: #fef08a;
-    font-size: clamp(11px, 1.4vw, 15px);
+    font-size: clamp(11px, 1.35vw, 14px);
     font-weight: 900;
     letter-spacing: 0.14em;
     animation: superPulse 0.8s infinite alternate;
@@ -882,11 +859,11 @@
   #story-modal {
     position: absolute;
     inset: 0;
-    background: rgba(7, 9, 13, 0.92);
+    background: rgba(7, 9, 13, 0.93);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 14px;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     z-index: 32;
   }
   #story-modal.hidden { display: none; }
@@ -897,7 +874,7 @@
     gap: 10px;
     margin-bottom: 14px;
   }
-  @media (max-width: 640px) {
+  @media (max-width: 600px) {
     .story-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   .stage-card {
@@ -944,7 +921,7 @@
   }
   .stage-badge.cleared { background: rgba(74, 222, 128, 0.2); color: #86efac; }
   .stage-badge.current { background: rgba(242, 207, 109, 0.24); color: #fde68a; }
-  .stage-badge.locked  { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+  .stage-badge.locked { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
   .stage-boss {
     font-size: 13.5px;
     font-weight: 900;
@@ -966,50 +943,6 @@
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
   .stage-card.cleared .stage-reward { color: #86efac; }
-  .story-picker-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding: 8px 11px;
-    background: rgba(10, 14, 22, 0.85);
-    border: 1px solid #283247;
-    border-radius: 8px;
-  }
-  .story-picker-label {
-    font-size: 10.5px;
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    color: #f2cf6d;
-  }
-  .story-unlocked-btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .story-char-pill {
-    background: rgba(24, 32, 48, 0.9);
-    border: 1px solid #3c4861;
-    color: #c5d0e3;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-  }
-  .story-char-pill.active {
-    background: rgba(230, 193, 92, 0.25);
-    border-color: #f2cf6d;
-    color: #fde68a;
-  }
-  .story-char-pill.locked {
-    opacity: 0.42;
-    cursor: not-allowed;
-  }
-
 </style>
 </head>
 <body>
@@ -1018,8 +951,8 @@
   <div id="game-wrap">
     <canvas id="c" width="1280" height="720"></canvas>
 
-    <!-- HUD -->
-    <div id="hud">
+    <!-- HUD (hidden automatically when overlays/modals are open to prevent HUD clipping) -->
+    <div id="hud" class="hidden">
       <div class="fighter-hud">
         <div class="fighter-name" id="name-p1">HANUMAN <span>// VANARA</span></div>
         <div class="bar-outer"><div id="hp-p1" class="bar-inner theme-hanuman"></div></div>
@@ -1038,7 +971,6 @@
           <button class="hud-btn" id="btn-stick-toggle" title="Toggle 360° Touch Controls">🕹️</button>
           <button class="hud-btn" id="btn-pause" title="Pause (P)">⏸</button>
           <button class="hud-btn" id="btn-mute" title="Mute / Unmute">🔊</button>
-          <button class="hud-btn" id="btn-full" title="Fullscreen & Landscape">⛶</button>
         </div>
       </div>
 
@@ -1052,13 +984,6 @@
           <span class="pip"></span>
         </div>
       </div>
-    </div>
-
-    <!-- Portrait Tip -->
-    <div id="rotate-tip">
-      <span>BEST IN HORIZONTAL</span>
-      <button class="go-land" id="btn-go-land">GO LANDSCAPE ⛶</button>
-      <button id="btn-dismiss-tip" aria-label="Dismiss">✕</button>
     </div>
 
     <!-- Pause Overlay -->
@@ -1117,7 +1042,6 @@
         <button class="secondary" id="open-controls-btn">CONTROLS &amp; MOVES</button>
       </div>
     </div>
-
 
     <!-- Story Mode Progression & Unlock Modal -->
     <div id="story-modal" class="hidden">
@@ -1218,6 +1142,60 @@
   </div>
 </div>
 
+<script>
+// =====================================================
+// MEDIAN BRIDGE, PERMANENT LANDSCAPE LOCK & URL GUARD
+// =====================================================
+(function () {
+  "use strict";
+  const ALLOWED_HOSTS = new Set(["nishalpog.github.io", "localhost", "127.0.0.1", ""]);
+
+  function applyNativeWrapperSettings() {
+    try {
+      const bridge = window.median || window.gonative;
+      if (bridge) {
+        if (bridge.statusbar && typeof bridge.statusbar.set === "function") {
+          bridge.statusbar.set({ style: "light", color: "#07090d", overlay: true });
+        }
+        if (bridge.systembars && typeof bridge.systembars.set === "function") {
+          bridge.systembars.set({ style: "light", color: "#07090d", overlay: true });
+        }
+        if (bridge.screen && typeof bridge.screen.setOrientation === "function") {
+          bridge.screen.setOrientation({ orientation: "landscape" });
+        }
+      }
+      if (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.lock === "function") {
+        const lockRes = screen.orientation.lock("landscape");
+        if (lockRes && typeof lockRes.catch === "function") lockRes.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  window.median_library_ready = applyNativeWrapperSettings;
+  window.gonative_library_ready = applyNativeWrapperSettings;
+  window.addEventListener("DOMContentLoaded", applyNativeWrapperSettings);
+  window.addEventListener("load", applyNativeWrapperSettings);
+  document.addEventListener("pointerdown", applyNativeWrapperSettings, { once: true, passive: true });
+
+  // Restrict external / unauthorized navigation inside WebView
+  document.addEventListener("click", (e) => {
+    const link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!link) return;
+    try {
+      const targetUrl = new URL(link.href, window.location.href);
+      const isAllowedRepo =
+        ALLOWED_HOSTS.has(targetUrl.hostname) &&
+        (targetUrl.hostname !== "nishalpog.github.io" || targetUrl.pathname.startsWith("/Dojo-rain-3.5"));
+      if (!isAllowedRepo) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    } catch (e) {
+      e.preventDefault();
+    }
+  }, true);
+})();
+</script>
 <script>
 (function (global) {
   "use strict";
@@ -1643,14 +1621,13 @@
   }
   global.RyuKazan = RyuKazan;
 })(typeof window !== "undefined" ? window : globalThis);
-
 </script>
 <script>
 (() => {
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
-  const W = canvas.width;   // 1280
-  const H = canvas.height;  // 720
+  const W = canvas.width;  // 1280
+  const H = canvas.height; // 720
   const FLOOR_Y = 585;
   const CEIL_Y = -320;
   const WIN_TOP = 54;
@@ -1659,6 +1636,7 @@
   const ARENA_MAX = 1200;
   const ROUNDS_TO_WIN = 2;
 
+  const hudEl = document.getElementById('hud');
   const nameP1El = document.getElementById('name-p1');
   const nameP2El = document.getElementById('name-p2');
   const hpP1El = document.getElementById('hp-p1');
@@ -1681,11 +1659,7 @@
   const menuBtn = document.getElementById('menu-btn');
   const btnPause = document.getElementById('btn-pause');
   const btnMute = document.getElementById('btn-mute');
-  const btnFull = document.getElementById('btn-full');
   const btnStickToggle = document.getElementById('btn-stick-toggle');
-  const btnGoLand = document.getElementById('btn-go-land');
-  const btnDismissTip = document.getElementById('btn-dismiss-tip');
-  const rotateTip = document.getElementById('rotate-tip');
   const touchControlsEl = document.getElementById('touch-controls');
   const stickZone = document.getElementById('stick-zone');
   const stickKnob = document.getElementById('stick-knob');
@@ -1717,6 +1691,18 @@
   const mKeySp = document.getElementById('m-key-sp');
   const mKeySu = document.getElementById('m-key-su');
 
+  const unlockBannerEl = document.getElementById('unlock-banner');
+  const storyModal = document.getElementById('story-modal');
+  const openStoryBtn = document.getElementById('open-story-btn');
+  const closeStoryBtn = document.getElementById('close-story-btn');
+  const playStoryBtn = document.getElementById('play-story-btn');
+  const resetStoryBtn = document.getElementById('reset-story-btn');
+  const storyLadderEl = document.getElementById('story-ladder');
+  const storyProgressSubEl = document.getElementById('story-progress-sub');
+  const heroLvTitleEl = document.getElementById('hero-lv-title');
+  const heroLvPerkEl = document.getElementById('hero-lv-perk');
+  const heroPowerStatsEl = document.getElementById('hero-power-stats');
+
   // =====================================================
   // ROSTER — 100% ORIGINAL & PUBLIC DOMAIN MYTHOLOGY
   // =====================================================
@@ -1732,7 +1718,7 @@
       canFly: false,
       specialName: 'ENERGY BALL',
       superName: 'STORM BREAKER',
-      winQuote: '"AGAIN TOMORROW."  •  "SAME TIME."',
+      winQuote: '"AGAIN TOMORROW." • "SAME TIME."',
       style: {
         skin: '#b9835a', skinDark: '#8e6144',
         top: '#1b1f29', topDark: '#0f1218', topTrim: '#353d4f',
@@ -1894,8 +1880,16 @@
   btnStickToggle.classList.toggle('active-toggle', touchOverlayEnabled);
 
   function syncTouchVisibility() {
-    const inFight = state === 'fight' && !paused && controlsModal.classList.contains('hidden');
+    const anyOverlayOpen =
+      !overlay.classList.contains('hidden') ||
+      !storyModal.classList.contains('hidden') ||
+      !controlsModal.classList.contains('hidden') ||
+      paused;
+    const inFight = state === 'fight' && !anyOverlayOpen;
     touchControlsEl.classList.toggle('hidden', !(touchOverlayEnabled && inFight));
+    if (hudEl) {
+      hudEl.classList.toggle('hidden', anyOverlayOpen || state === 'menu');
+    }
   }
 
   btnStickToggle.addEventListener('click', () => {
@@ -1904,8 +1898,13 @@
     syncTouchVisibility();
   });
 
+  function pushModalHistoryState() {
+    try { history.pushState({ dojoOverlay: true }, ''); } catch (e) {}
+  }
+
   function openControlsModal() {
     controlsModal.classList.remove('hidden');
+    pushModalHistoryState();
     syncTouchVisibility();
   }
   function closeControlsModal() {
@@ -1941,7 +1940,6 @@
     const btnRyuStepEl = document.getElementById('btn-ryu-step');
     if (btnRyuStepEl) btnRyuStepEl.classList.toggle('hidden', c1.id !== 'ryu');
 
-    // Update clean 2-column controls modal for active fighter
     modalFighterSub.textContent = `ACTIVE FIGHTER: ${c1.name} // ${c1.tag}`;
     mTouchDash.textContent = c1.id === 'hanuman' ? 'Sky Blitz Air-Dash' : (c1.id === 'kuro' ? '3× Multi-Air Dash (Shift / Flick)' : (c1.id === 'fighter' ? 'Flash Step Lightning Dash (Lv.3+)' : 'Quick Dash'));
     mTouchJump.textContent = (c1.id === 'hanuman' || (c1.id === 'fighter' && fLv >= 5)) ? 'Jump & 360° Sky Flight' : 'Jump';
@@ -1978,11 +1976,11 @@
   });
 
   // =====================================================
-  // DIFFICULTY & SAVED STATS
+  // DIFFICULTY & SAVED STATS (QA Easy-Mode Tuned)
   // =====================================================
   const DIFF_CFG = {
-    easy:   { reaction: 0.38, cdMult: 1.35, aggro: 0.72, dmgMult: 0.85 },
-    normal: { reaction: 0.62, cdMult: 1.0,  aggro: 1.0,  dmgMult: 1.0  },
+    easy:   { reaction: 0.24, cdMult: 1.65, aggro: 0.52, dmgMult: 0.62 },
+    normal: { reaction: 0.62, cdMult: 1.00, aggro: 1.00, dmgMult: 1.00 },
     master: { reaction: 0.86, cdMult: 0.72, aggro: 1.28, dmgMult: 1.15 }
   };
   let difficulty = 'normal';
@@ -1991,16 +1989,16 @@
   // STORY MODE — MAIN HERO "FIGHTER" GROWS LEVEL BY LEVEL (1 → 6)
   // =====================================================
   const FIGHTER_LEVELS = [
-    { lv: 1, hp: 80,  dmgMult: 0.72, specialDmg: 3,  superDmg: 18, airDashMax: 0, canFly: false, twinBolt: false, stamRegen: 0.19, perk: 'Rookie Spark (Lowest Power — Learn & Adapt)' },
-    { lv: 2, hp: 88,  dmgMult: 0.78, specialDmg: 3,  superDmg: 21, airDashMax: 0, canFly: false, twinBolt: false, stamRegen: 0.21, perk: 'Steady Footwork (+Stamina Regen & Timing)' },
-    { lv: 3, hp: 96,  dmgMult: 0.85, specialDmg: 4,  superDmg: 24, airDashMax: 1, canFly: false, twinBolt: false, stamRegen: 0.23, perk: 'Flash Step Adapted (1× Lightning Air-Dash)' },
-    { lv: 4, hp: 104, dmgMult: 0.91, specialDmg: 2,  superDmg: 26, airDashMax: 2, canFly: false, twinBolt: true,  stamRegen: 0.25, perk: 'Double Flash Step (2×) + Twin Spark Bolts' },
-    { lv: 5, hp: 112, dmgMult: 0.97, specialDmg: 2,  superDmg: 29, airDashMax: 2, canFly: true,  twinBolt: true,  stamRegen: 0.27, perk: 'Storm Ascension Adapted (360° Sky Flight)' },
-    { lv: 6, hp: 122, dmgMult: 1.04, specialDmg: 2,  superDmg: 32, airDashMax: 2, canFly: true,  twinBolt: true,  stamRegen: 0.29, perk: 'Tempest Adaptation (Balanced Peak Form)' }
+    { lv: 1, hp: 80,  dmgMult: 0.72, specialDmg: 3, superDmg: 18, airDashMax: 0, canFly: false, twinBolt: false, stamRegen: 0.19, perk: 'Rookie Spark (Lowest Power — Learn & Adapt)' },
+    { lv: 2, hp: 88,  dmgMult: 0.78, specialDmg: 3, superDmg: 21, airDashMax: 0, canFly: false, twinBolt: false, stamRegen: 0.21, perk: 'Steady Footwork (+Stamina Regen & Timing)' },
+    { lv: 3, hp: 96,  dmgMult: 0.85, specialDmg: 4, superDmg: 24, airDashMax: 1, canFly: false, twinBolt: false, stamRegen: 0.23, perk: 'Flash Step Adapted (1× Lightning Air-Dash)' },
+    { lv: 4, hp: 104, dmgMult: 0.91, specialDmg: 2, superDmg: 26, airDashMax: 2, canFly: false, twinBolt: true,  stamRegen: 0.25, perk: 'Double Flash Step (2×) + Twin Spark Bolts' },
+    { lv: 5, hp: 112, dmgMult: 0.97, specialDmg: 2, superDmg: 29, airDashMax: 2, canFly: true,  twinBolt: true,  stamRegen: 0.27, perk: 'Storm Ascension Adapted (360° Sky Flight)' },
+    { lv: 6, hp: 122, dmgMult: 1.04, specialDmg: 2, superDmg: 32, airDashMax: 2, canFly: true,  twinBolt: true,  stamRegen: 0.29, perk: 'Tempest Adaptation (Balanced Peak Form)' }
   ];
 
   const STORY_STAGES = [
-    { stage: 1, boss: 'kai',     title: 'Warm-Up in the Rain',       diff: 'normal', rewardText: 'ADAPT → LV.2 (Steady Footwork)' },
+    { stage: 1, boss: 'kai',     title: 'Warm-Up in the Rain',       diff: 'easy',   rewardText: 'ADAPT → LV.2 (Steady Footwork)' },
     { stage: 2, boss: 'nishal',  title: 'The Adaptive Mimic',        diff: 'normal', rewardText: 'ADAPT → LV.3 (1× Flash Step)' },
     { stage: 3, boss: 'kamo',    title: 'Solar Discipline',          diff: 'normal', rewardText: 'ADAPT → LV.4 (2× Dash + Twin Sparks)' },
     { stage: 4, boss: 'kuro',    title: 'Shadow of the Dojo',        diff: 'master', rewardText: 'ADAPT → LV.5 (Storm Sky Flight)' },
@@ -2008,31 +2006,19 @@
     { stage: 6, boss: 'hanuman', title: 'Ascension Above the Storm', diff: 'master', rewardText: 'FINAL BOSS • DOJO CROWN 👑' }
   ];
 
-  const unlockBannerEl = document.getElementById('unlock-banner');
-  const storyModal = document.getElementById('story-modal');
-  const openStoryBtn = document.getElementById('open-story-btn');
-  const closeStoryBtn = document.getElementById('close-story-btn');
-  const playStoryBtn = document.getElementById('play-story-btn');
-  const resetStoryBtn = document.getElementById('reset-story-btn');
-  const storyLadderEl = document.getElementById('story-ladder');
-  const storyProgressSubEl = document.getElementById('story-progress-sub');
-  const heroLvTitleEl = document.getElementById('hero-lv-title');
-  const heroLvPerkEl = document.getElementById('hero-lv-perk');
-  const heroPowerStatsEl = document.getElementById('hero-power-stats');
-
-  let gameMode = 'versus'; // 'versus' | 'story'
+  let gameMode = 'versus';
   let activeStoryStage = 1;
 
   function loadStory() {
     try {
       const saved = JSON.parse(localStorage.getItem('dojo_rain_story_v2'));
       if (saved && typeof saved.clearedStage === 'number') return saved;
-    } catch {}
+    } catch (e) {}
     return { clearedStage: 0 };
   }
   let storyData = loadStory();
   function saveStory() {
-    try { localStorage.setItem('dojo_rain_story_v2', JSON.stringify(storyData)); } catch {}
+    try { localStorage.setItem('dojo_rain_story_v2', JSON.stringify(storyData)); } catch (e) {}
   }
 
   function getFighterLevel() {
@@ -2061,7 +2047,6 @@
       <span class="hero-stat-chip">MOBILITY <b>${mobTxt}</b></span>
     `;
 
-    // Render 6-stage progression ladder (Fighter vs each boss from weakest to strongest)
     storyLadderEl.innerHTML = '';
     for (const st of STORY_STAGES) {
       const isCleared = st.stage <= storyData.clearedStage;
@@ -2112,6 +2097,7 @@
   openStoryBtn.addEventListener('click', () => {
     renderStoryModal();
     storyModal.classList.remove('hidden');
+    pushModalHistoryState();
     syncTouchVisibility();
   });
   closeStoryBtn.addEventListener('click', () => {
@@ -2132,13 +2118,13 @@
   function loadStats() {
     try {
       return JSON.parse(localStorage.getItem('dojo_rain_stats')) || { wins: 0, streak: 0, bestCombo: 0 };
-    } catch {
+    } catch (e) {
       return { wins: 0, streak: 0, bestCombo: 0 };
     }
   }
   let stats = loadStats();
   function saveStats() {
-    try { localStorage.setItem('dojo_rain_stats', JSON.stringify(stats)); } catch {}
+    try { localStorage.setItem('dojo_rain_stats', JSON.stringify(stats)); } catch (e) {}
     statWinsEl.textContent = stats.wins;
     statStreakEl.textContent = stats.streak;
     statComboEl.textContent = stats.bestCombo;
@@ -2153,7 +2139,7 @@
   });
 
   // =====================================================
-  // HAPTICS, AUDIO & FULLSCREEN
+  // HAPTICS, AUDIO & LIFECYCLE AUTO-PAUSE
   // =====================================================
   let muted = false;
   let audioCtx = null;
@@ -2163,14 +2149,13 @@
 
   function vibrate(pattern) {
     if (navigator.vibrate) {
-      try { navigator.vibrate(pattern); } catch {}
+      try { navigator.vibrate(pattern); } catch (e) {}
     }
   }
 
   function triggerRaindropPatter() {
     if (muted || !audioCtx || audioCtx.state !== 'running' || document.hidden || !rainMasterGain) return;
     const now = audioCtx.currentTime;
-    // Gentle cluster of individual raindrop ticks / splashes on wooden eaves & ground
     const drops = 1 + Math.floor(Math.random() * 3);
     for (let d = 0; d < drops; d++) {
       const t = now + Math.random() * 0.09;
@@ -2202,7 +2187,7 @@
   }
 
   function updateRainVolume() {
-    const active = !muted && !document.hidden;
+    const active = !muted && !document.hidden && !paused;
     if (rainNode) rainNode.gain.value = active ? 0.024 : 0;
     if (rainMasterGain) rainMasterGain.gain.value = active ? 1 : 0;
   }
@@ -2216,23 +2201,26 @@
 
   function resumeForegroundAudio() {
     updateRainVolume();
-    if (audioCtx && audioCtx.state === 'suspended') {
+    if (!paused && !muted && audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
   }
 
   function initAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
     if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx = new AC();
     }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state === 'suspended' && !paused) {
+      Promise.resolve(audioCtx.resume()).catch(function () {});
+    }
     if (!rainMasterGain) {
       rainMasterGain = audioCtx.createGain();
-      rainMasterGain.gain.value = (!muted && !document.hidden) ? 1 : 0;
+      rainMasterGain.gain.value = (!muted && !document.hidden && !paused) ? 1 : 0;
       rainMasterGain.connect(audioCtx.destination);
     }
     if (!rainNode) {
-      // Pink-ish / warm filtered shower bed instead of flat white noise
       const bufferSize = audioCtx.sampleRate * 3;
       const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
@@ -2257,7 +2245,7 @@
       hp.frequency.value = 240;
 
       const gain = audioCtx.createGain();
-      gain.gain.value = (!muted && !document.hidden) ? 0.024 : 0;
+      gain.gain.value = (!muted && !document.hidden && !paused) ? 0.024 : 0;
 
       showerBed.connect(lp);
       lp.connect(hp);
@@ -2271,15 +2259,52 @@
     }
   }
 
+  function forceAutoPause() {
+    resetStick();
+    for (const k in touchState) touchState[k] = false;
+    for (const k in keys) keys[k] = false;
+    document.querySelectorAll('.t-btn.active').forEach((b) => b.classList.remove('active'));
+    if (state === 'fight' && !paused) {
+      paused = true;
+      pauseOverlay.classList.remove('hidden');
+      btnPause.textContent = '▶';
+      syncTouchVisibility();
+    }
+    suspendBackgroundAudio();
+  }
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      suspendBackgroundAudio();
-    } else if (audioCtx) {
+      forceAutoPause();
+    } else if (audioCtx && !paused) {
       resumeForegroundAudio();
     }
   });
-  window.addEventListener('pagehide', suspendBackgroundAudio);
+  window.addEventListener('pagehide', forceAutoPause);
   window.addEventListener('beforeunload', suspendBackgroundAudio);
+  window.addEventListener('focus', () => {
+    if (audioCtx && !paused && !document.hidden) resumeForegroundAudio();
+  });
+  document.addEventListener('pointerdown', () => {
+    try { window.focus(); } catch (e) {}
+  }, { passive: true });
+
+  // Android / Median hardware Back button handling
+  window.addEventListener('popstate', () => {
+    if (!controlsModal.classList.contains('hidden')) {
+      closeControlsModal();
+      return;
+    }
+    if (!storyModal.classList.contains('hidden')) {
+      storyModal.classList.add('hidden');
+      syncTouchVisibility();
+      return;
+    }
+    if (state === 'fight' && !paused) {
+      togglePause();
+      pushModalHistoryState();
+    }
+  });
 
   function playTone(type, f1, f2, dur, vol) {
     if (muted || !audioCtx) return;
@@ -2311,13 +2336,11 @@
     return buf;
   }
 
-  // DBZ-style punchy martial arts hit (snappy crack + deep anime impact boom)
   function playHit(heavy = false) {
     if (muted || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
     const now = audioCtx.currentTime;
     const dur = heavy ? 0.32 : 0.16;
 
-    // Deep body punch / kick boom
     const sub = audioCtx.createOscillator();
     const subG = audioCtx.createGain();
     sub.type = 'sine';
@@ -2328,7 +2351,6 @@
     sub.connect(subG); subG.connect(audioCtx.destination);
     sub.start(now); sub.stop(now + dur + 0.01);
 
-    // Sharp DBZ impact crack transient
     const crack = audioCtx.createBufferSource();
     crack.buffer = makeNoiseBuffer(heavy ? 0.14 : 0.07, 2.2);
     const bp = audioCtx.createBiquadFilter();
@@ -2345,7 +2367,6 @@
     vibrate(heavy ? [26, 18, 32] : 14);
   }
 
-  // DBZ-style sharp air-cut whoosh & Z-vanish snap
   function playWhoosh(spin = false) {
     if (muted || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
     const now = audioCtx.currentTime;
@@ -2364,7 +2385,6 @@
     src.start(now);
   }
 
-  // DBZ Z-Vanish / Instant Transmission sharp high-voltage snap
   function playWindBoost() {
     if (muted || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
     const now = audioCtx.currentTime;
@@ -2392,13 +2412,11 @@
     vibrate([15, 20, 35]);
   }
 
-  // DBZ Ki Blast ("PEW-CHOO!"): rapid high-to-low FM/sawtooth laser-plasma transient + compressed plasma tail
   function playEnergyFire(isSolar = false) {
     if (muted || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
     const now = audioCtx.currentTime;
     const dur = isSolar ? 0.32 : 0.26;
 
-    // Layer 1: Iconic DBZ Ki-Blast pitch-drop transient ("pew" snap in first 65ms, then plasma tail)
     const kiOsc = audioCtx.createOscillator();
     const kiSub = audioCtx.createOscillator();
     const kiFilter = audioCtx.createBiquadFilter();
@@ -2436,7 +2454,6 @@
     kiOsc.start(now); kiSub.start(now);
     kiOsc.stop(now + dur + 0.01); kiSub.stop(now + dur + 0.01);
 
-    // Layer 2: Electric plasma crackle burst on release
     const crackle = audioCtx.createBufferSource();
     crackle.buffer = makeNoiseBuffer(dur * 0.85, 1.8);
     const bp = audioCtx.createBiquadFilter();
@@ -2453,13 +2470,11 @@
     vibrate(14);
   }
 
-  // DBZ Heavy Ki Wave / Big Bang Blast: explosive shockwave + screaming plasma beam release
   function playSuperFire() {
     if (muted || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
     const now = audioCtx.currentTime;
     const dur = 0.72;
 
-    // 1. Sub-bass shockwave detonation
     const sub = audioCtx.createOscillator();
     const subG = audioCtx.createGain();
     sub.type = 'sine';
@@ -2470,7 +2485,6 @@
     sub.connect(subG); subG.connect(audioCtx.destination);
     sub.start(now); sub.stop(now + 0.56);
 
-    // 2. Dual detuned DBZ beam screamers
     [1.0, 1.012].forEach((det) => {
       const osc = audioCtx.createOscillator();
       const flt = audioCtx.createBiquadFilter();
@@ -2491,7 +2505,6 @@
       osc.start(now); osc.stop(now + dur + 0.01);
     });
 
-    // 3. Roaring air-tear noise
     const roar = audioCtx.createBufferSource();
     roar.buffer = makeNoiseBuffer(dur, 1.25);
     const bp = audioCtx.createBiquadFilter();
@@ -2508,7 +2521,6 @@
     vibrate([40, 25, 65]);
   }
 
-  // DBZ Kamehameha / Ki Charge-up: rising harmonic shimmer + pulsing electric aura hum
   function playBeamCharge() {
     if (muted || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
     const now = audioCtx.currentTime;
@@ -2527,7 +2539,6 @@
     osc2.frequency.setValueAtTime(390, now);
     osc2.frequency.exponentialRampToValueAtTime(1920, now + dur);
 
-    // Fast DBZ aura flutter (28 Hz)
     lfo.type = 'sine';
     lfo.frequency.value = 28;
     lfoGain.gain.value = 0.05;
@@ -2545,7 +2556,6 @@
     vibrate([20, 30, 25, 30, 35]);
   }
 
-  // DBZ Full Beam Release ("KAMEHAME-HAAA!"): massive initial flash + sustained roaring plasma beam
   function playBeamFire() {
     playSuperFire();
     if (muted || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
@@ -2599,24 +2609,6 @@
     updateRainVolume();
   });
 
-  async function goFullscreenLandscape() {
-    try {
-      const el = document.documentElement;
-      if (!document.fullscreenElement && el.requestFullscreen) {
-        await el.requestFullscreen();
-      } else if (document.fullscreenElement && document.exitFullscreen) {
-        await document.exitFullscreen();
-        return;
-      }
-      if (screen.orientation && screen.orientation.lock) {
-        await screen.orientation.lock('landscape').catch(() => {});
-      }
-    } catch {}
-  }
-  btnFull.addEventListener('click', goFullscreenLandscape);
-  btnGoLand.addEventListener('click', goFullscreenLandscape);
-  btnDismissTip.addEventListener('click', () => { rotateTip.style.display = 'none'; });
-
   // =====================================================
   // INPUT: KEYBOARD + 360° GTA-STYLE ANALOG STICK + BUTTONS
   // =====================================================
@@ -2644,6 +2636,7 @@
       if (k === 'shift' && p1 && (p1.charId === 'kuro' || (p1.charId === 'fighter' && p1.airDashMax > 0))) queuedDashDir = (keys['a'] || keys['arrowleft']) ? -1 : ((keys['d'] || keys['arrowright']) ? 1 : p1.facing);
       if (k === 'p' || k === 'escape') {
         if (!controlsModal.classList.contains('hidden')) closeControlsModal();
+        else if (!storyModal.classList.contains('hidden')) { storyModal.classList.add('hidden'); syncTouchVisibility(); }
         else togglePause();
       }
     }
@@ -2654,7 +2647,6 @@
     keys[e.key.toLowerCase()] = false;
   });
 
-  // Single unified touchState
   const touchState = {
     strike: false,
     roundkick: false,
@@ -2665,7 +2657,6 @@
   let strikeComboStep = 0;
   let strikeComboTimer = 0;
 
-  // 360° Virtual Analog Stick State
   const stick = {
     active: false,
     pointerId: null,
@@ -2702,7 +2693,6 @@
     const deg = (ang * 180) / Math.PI + 90 - 27;
     stickArc.style.transform = `rotate(${deg}deg)`;
 
-    // Fast horizontal flick triggers Dash / Sky Blitz automatically
     const elapsed = performance.now() - stick.startTime;
     if (!stick.flicked && elapsed < 185 && Math.abs(nx) > 0.86 && Math.abs(ny) < 0.45) {
       queuedDashDir = nx > 0 ? 1 : -1;
@@ -2767,12 +2757,6 @@
     btn.addEventListener('pointerup', release);
     btn.addEventListener('pointercancel', release);
     btn.addEventListener('lostpointercapture', release);
-  });
-
-  window.addEventListener('blur', () => {
-    resetStick();
-    for (const k in touchState) touchState[k] = false;
-    document.querySelectorAll('.t-btn.active').forEach((b) => b.classList.remove('active'));
   });
 
   // =====================================================
@@ -3109,165 +3093,60 @@
   // =====================================================
   const LOCOMOTION_PROFILES = {
     nishal: {
-      // Relaxed, fluid street-fighter rhythm with casual shoulder roll
-      walkSpeed: 4.1,
-      runSpeed: 6.4,
-      sprintRampFrames: 18,
-      accelRate: 0.19,
-      decelRate: 0.23,
-      turnBrakeRate: 0.34,
-      breathRate: 0.0038,
-      breathAmp: 1.85,
-      swayAmp: 0.034,
-      guardTempo: 0.85,
-      strideLen: 0.48,
-      runStrideLen: 0.76,
-      leanWalk: 0.10,
-      leanRun: 0.33,
-      hipTwistWalk: 0.062,
-      hipTwistRun: 0.125,
-      armSwingWalk: 0.48,
-      armSwingRun: 0.84,
-      kneeLiftWalk: 0.72,
-      kneeLiftRun: 1.15
+      walkSpeed: 4.1, runSpeed: 6.4, sprintRampFrames: 18,
+      accelRate: 0.19, decelRate: 0.23, turnBrakeRate: 0.34,
+      breathRate: 0.0038, breathAmp: 1.85, swayAmp: 0.034, guardTempo: 0.85,
+      strideLen: 0.48, runStrideLen: 0.76, leanWalk: 0.10, leanRun: 0.33,
+      hipTwistWalk: 0.062, hipTwistRun: 0.125, armSwingWalk: 0.48, armSwingRun: 0.84,
+      kneeLiftWalk: 0.72, kneeLiftRun: 1.15
     },
     hanuman: {
-      // Heavy, grounded powerhouse: deep breathing, wide stance, commanding stride
-      walkSpeed: 4.3,
-      runSpeed: 6.9,
-      sprintRampFrames: 22,
-      accelRate: 0.16,
-      decelRate: 0.19,
-      turnBrakeRate: 0.28,
-      breathRate: 0.0045,
-      breathAmp: 2.9,
-      swayAmp: 0.050,
-      guardTempo: 0.75,
-      strideLen: 0.56,
-      runStrideLen: 0.86,
-      leanWalk: 0.16,
-      leanRun: 0.42,
-      hipTwistWalk: 0.080,
-      hipTwistRun: 0.145,
-      armSwingWalk: 0.58,
-      armSwingRun: 0.98,
-      kneeLiftWalk: 0.68,
-      kneeLiftRun: 1.10
+      walkSpeed: 4.3, runSpeed: 6.9, sprintRampFrames: 22,
+      accelRate: 0.16, decelRate: 0.19, turnBrakeRate: 0.28,
+      breathRate: 0.0045, breathAmp: 2.9, swayAmp: 0.050, guardTempo: 0.75,
+      strideLen: 0.56, runStrideLen: 0.86, leanWalk: 0.16, leanRun: 0.42,
+      hipTwistWalk: 0.080, hipTwistRun: 0.145, armSwingWalk: 0.58, armSwingRun: 0.98,
+      kneeLiftWalk: 0.68, kneeLiftRun: 1.10
     },
     kamo: {
-      // Light, bouncy solar-boxer footwork with crisp guard bounce
-      walkSpeed: 4.7,
-      runSpeed: 7.4,
-      sprintRampFrames: 14,
-      accelRate: 0.27,
-      decelRate: 0.31,
-      turnBrakeRate: 0.42,
-      breathRate: 0.0046,
-      breathAmp: 2.1,
-      swayAmp: 0.036,
-      guardTempo: 1.25,
-      strideLen: 0.54,
-      runStrideLen: 0.82,
-      leanWalk: 0.13,
-      leanRun: 0.37,
-      hipTwistWalk: 0.068,
-      hipTwistRun: 0.125,
-      armSwingWalk: 0.52,
-      armSwingRun: 0.88,
-      kneeLiftWalk: 0.80,
-      kneeLiftRun: 1.24
+      walkSpeed: 4.7, runSpeed: 7.4, sprintRampFrames: 14,
+      accelRate: 0.27, decelRate: 0.31, turnBrakeRate: 0.42,
+      breathRate: 0.0046, breathAmp: 2.1, swayAmp: 0.036, guardTempo: 1.25,
+      strideLen: 0.54, runStrideLen: 0.82, leanWalk: 0.13, leanRun: 0.37,
+      hipTwistWalk: 0.068, hipTwistRun: 0.125, armSwingWalk: 0.52, armSwingRun: 0.88,
+      kneeLiftWalk: 0.80, kneeLiftRun: 1.24
     },
     kai: {
-      // Disciplined orthodox kickboxer: balanced weight, steady rhythm
-      walkSpeed: 4.4,
-      runSpeed: 6.8,
-      sprintRampFrames: 16,
-      accelRate: 0.22,
-      decelRate: 0.26,
-      turnBrakeRate: 0.36,
-      breathRate: 0.0037,
-      breathAmp: 1.9,
-      swayAmp: 0.030,
-      guardTempo: 1.0,
-      strideLen: 0.51,
-      runStrideLen: 0.79,
-      leanWalk: 0.12,
-      leanRun: 0.35,
-      hipTwistWalk: 0.060,
-      hipTwistRun: 0.115,
-      armSwingWalk: 0.48,
-      armSwingRun: 0.84,
-      kneeLiftWalk: 0.75,
-      kneeLiftRun: 1.18
+      walkSpeed: 4.4, runSpeed: 6.8, sprintRampFrames: 16,
+      accelRate: 0.22, decelRate: 0.26, turnBrakeRate: 0.36,
+      breathRate: 0.0037, breathAmp: 1.9, swayAmp: 0.030, guardTempo: 1.0,
+      strideLen: 0.51, runStrideLen: 0.79, leanWalk: 0.12, leanRun: 0.35,
+      hipTwistWalk: 0.060, hipTwistRun: 0.115, armSwingWalk: 0.48, armSwingRun: 0.84,
+      kneeLiftWalk: 0.75, kneeLiftRun: 1.18
     },
     ryu: {
-      // Traditional karateka: rooted lower body, focused breathing, sharp hip snap
-      walkSpeed: 4.4,
-      runSpeed: 7.0,
-      sprintRampFrames: 16,
-      accelRate: 0.23,
-      decelRate: 0.27,
-      turnBrakeRate: 0.38,
-      breathRate: 0.0039,
-      breathAmp: 2.0,
-      swayAmp: 0.025,
-      guardTempo: 0.92,
-      strideLen: 0.53,
-      runStrideLen: 0.81,
-      leanWalk: 0.13,
-      leanRun: 0.36,
-      hipTwistWalk: 0.066,
-      hipTwistRun: 0.125,
-      armSwingWalk: 0.50,
-      armSwingRun: 0.86,
-      kneeLiftWalk: 0.74,
-      kneeLiftRun: 1.18
+      walkSpeed: 4.4, runSpeed: 7.0, sprintRampFrames: 16,
+      accelRate: 0.23, decelRate: 0.27, turnBrakeRate: 0.38,
+      breathRate: 0.0039, breathAmp: 2.0, swayAmp: 0.025, guardTempo: 0.92,
+      strideLen: 0.53, runStrideLen: 0.81, leanWalk: 0.13, leanRun: 0.36,
+      hipTwistWalk: 0.066, hipTwistRun: 0.125, armSwingWalk: 0.50, armSwingRun: 0.86,
+      kneeLiftWalk: 0.74, kneeLiftRun: 1.18
     },
     kuro: {
-      // Low-center-of-gravity shinobi: rapid darting acceleration, deep forward ninja lean
-      walkSpeed: 4.8,
-      runSpeed: 7.7,
-      sprintRampFrames: 11,
-      accelRate: 0.31,
-      decelRate: 0.35,
-      turnBrakeRate: 0.46,
-      breathRate: 0.0034,
-      breathAmp: 1.35,
-      swayAmp: 0.020,
-      guardTempo: 1.15,
-      strideLen: 0.56,
-      runStrideLen: 0.86,
-      leanWalk: 0.18,
-      leanRun: 0.46,
-      hipTwistWalk: 0.072,
-      hipTwistRun: 0.135,
-      armSwingWalk: 0.42,
-      armSwingRun: 0.76,
-      kneeLiftWalk: 0.84,
-      kneeLiftRun: 1.30
+      walkSpeed: 4.8, runSpeed: 7.7, sprintRampFrames: 11,
+      accelRate: 0.31, decelRate: 0.35, turnBrakeRate: 0.46,
+      breathRate: 0.0034, breathAmp: 1.35, swayAmp: 0.020, guardTempo: 1.15,
+      strideLen: 0.56, runStrideLen: 0.86, leanWalk: 0.18, leanRun: 0.46,
+      hipTwistWalk: 0.072, hipTwistRun: 0.135, armSwingWalk: 0.42, armSwingRun: 0.76,
+      kneeLiftWalk: 0.84, kneeLiftRun: 1.30
     },
     fighter: {
-      // Tempest wanderer: adaptable, agile all-rounder
-      walkSpeed: 4.3,
-      runSpeed: 6.7,
-      sprintRampFrames: 16,
-      accelRate: 0.22,
-      decelRate: 0.25,
-      turnBrakeRate: 0.36,
-      breathRate: 0.0040,
-      breathAmp: 1.95,
-      swayAmp: 0.031,
-      guardTempo: 1.0,
-      strideLen: 0.52,
-      runStrideLen: 0.80,
-      leanWalk: 0.12,
-      leanRun: 0.36,
-      hipTwistWalk: 0.062,
-      hipTwistRun: 0.118,
-      armSwingWalk: 0.48,
-      armSwingRun: 0.84,
-      kneeLiftWalk: 0.76,
-      kneeLiftRun: 1.18
+      walkSpeed: 4.3, runSpeed: 6.7, sprintRampFrames: 16,
+      accelRate: 0.22, decelRate: 0.25, turnBrakeRate: 0.36,
+      breathRate: 0.0040, breathAmp: 1.95, swayAmp: 0.031, guardTempo: 1.0,
+      strideLen: 0.52, runStrideLen: 0.80, leanWalk: 0.12, leanRun: 0.36,
+      hipTwistWalk: 0.062, hipTwistRun: 0.118, armSwingWalk: 0.48, armSwingRun: 0.84,
+      kneeLiftWalk: 0.76, kneeLiftRun: 1.18
     }
   };
 
@@ -3279,7 +3158,6 @@
     const prof = getLocomotionProfile(f.charId);
     const mag = typeof analogMag === 'number' ? Math.max(0, Math.min(1, analogMag)) : (desiredDir !== 0 ? 1 : 0);
 
-    // Track continuous movement hold time so walking smoothly builds into a full run
     if (desiredDir !== 0 && mag > 0.20) {
       if (f.moveHoldDir === desiredDir) {
         f.moveHoldFrames = (f.moveHoldFrames || 0) + dtScale;
@@ -3317,9 +3195,6 @@
     return spd >= runThreshold ? 'run' : 'walk';
   }
 
-  // World-space foot-planting & stride-lock solver:
-  // 1) Anchors the stance foot's world X while planted so feet never slide across the dojo floor.
-  // 2) Drops the pelvis vertically so the lowest grounded foot rests flush on FLOOR_Y.
   function applyGroundedFootPlant(f, J) {
     if (!f || f.y < FLOOR_Y - 0.5) {
       if (f) f.footLock = null;
@@ -3331,24 +3206,20 @@
       return J;
     }
 
-    // 1. Vertical ground contact: lower the body so the supporting foot touches FLOOR_Y cleanly
     const lLift = Math.max(0, -J.lAnk.y);
     const rLift = Math.max(0, -J.rAnk.y);
     const shiftY = Math.min(lLift, rLift);
 
-    // 2. Horizontal world-space stance-foot lock during walk/run/idle
     const dirSign = f.facing * ((f.pose && f.pose.spin !== undefined && f.pose.spin < 0) ? -1 : 1);
     const lWorldX = f.x + J.lAnk.x * dirSign;
     const rWorldX = f.x + J.rAnk.x * dirSign;
 
-    // Determine which foot is currently planted (lower Y = closer to ground = stance foot)
     const stanceSide = J.lAnk.y >= J.rAnk.y - 0.5 ? 'L' : 'R';
     const rawStanceWorldX = stanceSide === 'L' ? lWorldX : rWorldX;
 
     if (!f.footLock || f.footLock.side !== stanceSide || stKey === 'idle') {
       f.footLock = { side: stanceSide, worldX: rawStanceWorldX };
     } else {
-      // Release lock gently if stride stretches beyond natural step reach
       const maxReach = stKey === 'run' ? 30 : 22;
       if (Math.abs(rawStanceWorldX - f.footLock.worldX) > maxReach) {
         f.footLock.worldX = rawStanceWorldX - Math.sign(rawStanceWorldX - f.footLock.worldX) * maxReach;
@@ -3405,7 +3276,6 @@
       const prof = getLocomotionProfile(charId);
       const s = Math.sin(ph);
       const c = Math.cos(ph);
-      // Asymmetric knee flexion: only lifts during swing phase (when foot moves forward)
       const liftL = Math.max(0, -c);
       const liftR = Math.max(0, c);
       const hipRot = s * prof.hipTwistWalk;
@@ -3473,7 +3343,6 @@
       };
     },
     jump: (tOrProg = 0.5, charId = 'fighter') => {
-      // Supports both launch anticipation (when tOrProg is small 0..1 during jump action) and airborne float/descent
       const isLaunch = typeof tOrProg === 'number' && tOrProg >= 0 && tOrProg <= 0.28;
       if (isLaunch) {
         const comp = 1 - (tOrProg / 0.28);
@@ -3571,7 +3440,6 @@
       const fwdLean = isHeavy ? 0.40 : (charId === 'kuro' ? 0.38 : 0.34);
       const lungeDrop = isHeavy ? 5.5 : 3.5;
 
-      // 1. Anticipation (0.00 -> 0.26): coil hips, pull torso & lead shoulder back, shift weight onto rear foot
       if (prog < 0.26) {
         const t = prog / 0.26;
         const ease = t * t * (3 - 2 * t);
@@ -3592,7 +3460,6 @@
           rFo: 2.65 - 0.20 * ease
         };
       }
-      // 2. Explosive Extension & Weight Transfer (0.26 -> 0.64): snap hips & shoulder forward, drive fist out
       if (prog < 0.64) {
         const t = (prog - 0.26) / 0.38;
         const thrust = 1 - Math.pow(1 - t, 3);
@@ -3614,7 +3481,6 @@
           rFo: 2.45 + 0.30 * thrust
         };
       }
-      // 3. Follow-Through & Smooth Return (0.64 -> 1.00): carry momentum slightly past peak, then retract cleanly
       const t = (prog - 0.64) / 0.36;
       const settle = t * t * (3 - 2 * t);
       const followArc = Math.sin(Math.min(1, t * 1.35) * Math.PI) * (isHeavy ? 0.08 : 0.05);
@@ -3642,7 +3508,6 @@
       const kickLean = isHigh ? -0.48 : -0.26;
       const supportDrop = isHigh ? 2.5 : 5.5;
 
-      // 1. Lift knee chamber & pivot supporting hip/foot (0.00 -> 0.32)
       if (prog < 0.32) {
         const t = prog / 0.32;
         const ease = t * t * (3 - 2 * t);
@@ -3663,7 +3528,6 @@
           rFo: 2.55 + 0.18 * ease
         };
       }
-      // 2. Extend kicking leg & rotate hips/upper body through impact (0.32 -> 0.68)
       if (prog < 0.68) {
         const t = (prog - 0.32) / 0.36;
         const snap = 1 - Math.pow(1 - t, 2.6);
@@ -3684,7 +3548,6 @@
           rFo: 2.73 + 0.08 * snap
         };
       }
-      // 3. Retract & recover balance onto supporting leg (0.68 -> 1.00)
       const t = (prog - 0.68) / 0.32;
       const rec = t * t * (3 - 2 * t);
       return {
@@ -3769,7 +3632,6 @@
       };
     },
     cast: (prog = 0.5) => {
-      // Phase 1 (0.00 -> 0.40): Pull shooting hand back behind hip & coil torso
       if (prog < 0.40) {
         const t = prog / 0.40;
         const ease = 1 - Math.pow(1 - t, 2);
@@ -3781,7 +3643,6 @@
           rUp: 0.72 + 0.52 * ease, rFo: 2.55 - 0.25 * ease
         };
       }
-      // Phase 2 (0.40 -> 0.78): Snap torso forward & thrust palm out as energy fires
       if (prog < 0.78) {
         const t = (prog - 0.40) / 0.38;
         const snap = 1 - Math.pow(1 - t, 3);
@@ -3793,7 +3654,6 @@
           rUp: 1.24 - 0.86 * snap, rFo: 2.30 - 0.15 * snap
         };
       }
-      // Phase 3 (0.78 -> 1.00): Recoil settle
       const t = (prog - 0.78) / 0.22;
       return {
         torso: 0.32 - 0.14 * t, tilt: 0.05 - 0.03 * t, bob: 0, drop: 3 - 2 * t, rot: 0, spin: 1,
@@ -3814,7 +3674,6 @@
       lUp: 0.40, lFo: 0.12, rUp: -1.35, rFo: -2.15
     }),
     beam_charge: (t, prog = 0.5) => {
-      // Pull BOTH hands deep back to the side/hip while charging ki ("KA-ME-HA-ME...")
       const pull = Math.min(1, prog * 1.4);
       const vib = Math.sin(t * 0.05) * 0.04;
       return {
@@ -3826,8 +3685,7 @@
       };
     },
     beam_fire: (t, prog = 0.5) => {
-      // Thrust hands forward on release, then repeatedly pump/pull-back & push-forward with each beam surge!
-      const pumpCycle = (prog * 3.0) % 1.0; // 3 rhythmic pull-and-push surges during the beam
+      const pumpCycle = (prog * 3.0) % 1.0;
       const surge = prog < 0.16
         ? (prog / 0.16)
         : (1 - 0.36 * Math.sin(pumpCycle * Math.PI));
@@ -3845,7 +3703,6 @@
       lUp: 0.65, lFo: 1.75, rUp: 0.65, rFo: 1.75
     }),
     hurt: (prog = 0.5, charId = 'fighter') => {
-      // Snap head & upper body back on impact, then ease smoothly into recovery without snapping
       const snapCurve = prog < 0.35 ? (prog / 0.35) : Math.max(0, 1 - (prog - 0.35) / 0.65);
       const ease = snapCurve * snapCurve * (3 - 2 * snapCurve);
       const weightScale = charId === 'hanuman' ? 0.78 : (charId === 'kuro' ? 1.12 : 1.0);
@@ -3881,7 +3738,6 @@
       };
     },
     knock: (prog = 0.5) => {
-      // Phase 1 (0.00 -> 0.30): Launched backward through the air, arching back smoothly
       if (prog < 0.30) {
         const t = prog / 0.30;
         const ease = 1 - Math.pow(1 - t, 2);
@@ -3894,7 +3750,6 @@
           rUp: -0.55 - 0.45 * ease, rFo: -0.35
         };
       }
-      // Phase 2 (0.30 -> 0.54): Hitting the dojo floor & sliding flat on back
       if (prog < 0.54) {
         const t = (prog - 0.30) / 0.24;
         const ease = 1 - Math.pow(1 - t, 2);
@@ -3907,7 +3762,6 @@
           rUp: -1.00, rFo: -0.55
         };
       }
-      // Phase 3 (0.54 -> 0.72): Resting briefly on the floor before pushing up
       if (prog < 0.72) {
         return {
           torso: -0.03, tilt: -0.04, bob: 0, drop: 12,
@@ -3916,9 +3770,8 @@
           lUp: 1.25, lFo: 1.65, rUp: -0.95, rFo: -0.50
         };
       }
-      // Phase 4 (0.72 -> 1.00): Smoothly pushing off the floor into a crouch & standing back up
       const t = (prog - 0.72) / 0.28;
-      const ease = t * t * (3 - 2 * t); // smoothstep
+      const ease = t * t * (3 - 2 * t);
       const crouchPeak = Math.sin(t * Math.PI);
       return {
         torso: 0.22 * crouchPeak + 0.05 * ease,
@@ -4002,8 +3855,6 @@
     }
     f.pose.spin = target.spin !== undefined ? target.spin : 1;
     if (key === 'walk' || key === 'run') {
-      // Exact arc-length phase integration: dPhase = |vx * dt| / effectiveLegRadius
-      // Keeps stance foot velocity matched to ground displacement!
       const strideAmp = key === 'run' ? prof.runStrideLen : prof.strideLen;
       const effectiveRadius = 74 * Math.max(0.35, strideAmp) * 0.62;
       const moveDir = Math.sign(f.vx || f.facing || 1);
@@ -4011,7 +3862,6 @@
       const stepSign = moveDir === facingDir ? 1 : -1;
       f.phase += stepSign * (Math.abs(f.vx || 0) * dt) / effectiveRadius;
     } else {
-      // Smoothly settle phase toward nearest neutral multiple of PI
       const nearestPi = Math.round(f.phase / Math.PI) * Math.PI;
       f.phase += (nearestPi - f.phase) * Math.min(1, 0.18 * dt);
     }
@@ -4152,6 +4002,8 @@
     paused = !paused;
     pauseOverlay.classList.toggle('hidden', !paused);
     btnPause.textContent = paused ? '▶' : '⏸';
+    if (paused) suspendBackgroundAudio();
+    else resumeForegroundAudio();
     syncTouchVisibility();
   }
   btnPause.addEventListener('click', togglePause);
@@ -4167,6 +4019,7 @@
     startBtn.textContent = 'RING BELL';
     refreshSelectionUI();
     overlay.classList.remove('hidden');
+    resumeForegroundAudio();
     syncTouchVisibility();
   });
 
@@ -4245,8 +4098,11 @@
     controlsModal.classList.add('hidden');
     btnPause.textContent = '⏸';
     state = 'fight';
+    lastTime = performance.now();
+    pushModalHistoryState();
     refreshSelectionUI();
     updateRoundLabel();
+    resumeForegroundAudio();
     syncTouchVisibility();
     playBell();
 
@@ -4261,11 +4117,18 @@
     p1.superMeter = 0;
     p2.superMeter = 0;
     overlay.classList.add('hidden');
-    initAudio();
+    try { initAudio(); } catch (e) {}
+    try { window.focus(); } catch (e) {}
     startRound();
   }
 
   startBtn.addEventListener('click', () => {
+    try {
+      if (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.lock === 'function') {
+        const p = screen.orientation.lock('landscape');
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    } catch (e) {}
     unlockBannerEl.classList.remove('show');
     if (gameMode === 'story' && state === 'end') {
       if (p1Rounds >= ROUNDS_TO_WIN && activeStoryStage < STORY_STAGES.length) {
@@ -4419,7 +4282,6 @@
       spawnPopup(defender.x, defender.y - 135, `-${finalDmg}`, (isSpinKick || isThirdKick) ? '#f2cf6d' : '#ff9d5c', (isSpinKick || isThirdKick) ? 24 : 19);
 
       if (isThirdKick) {
-        // Every 3rd kick (for ALL characters): launch opponent ~13 feet back (~420px), fall smoothly, slide, and get up
         defender.flying = false;
         defender.vx = kbDir * 26.5;
         defender.vy = -9.0;
@@ -4458,6 +4320,7 @@
       onFighterDamaged(defender, finalDmg);
     }
   }
+
 
   // =====================================================
   // PLAYER & AI LOGIC (360° STICK + HANUMAN FLIGHT)
@@ -4553,7 +4416,6 @@
       } else if (f.action === 'beam_charge') {
         f.facing = opp.x >= f.x ? 1 : -1;
         if (Math.random() < 0.72) {
-          // Draw ki sparks toward the pulled-back hands behind the fighter's hip
           const hx = f.x - f.facing * 20;
           const hy = f.y - 78;
           const sx = hx + (Math.random() - 0.5) * 56;
@@ -4591,8 +4453,6 @@
     const grounded = f.y >= FLOOR_Y;
 
     if (f.charId === 'ryu') {
-      // Ryu Kazan's movement, flight, stamina, Dragon Flame (E), Shadow Step (Q), and Transform (T)
-      // are handled by updateRyuKazan() right before applyPhysics. Only handle melee inputs here.
       if (!busy) {
         f.facing = opp.x >= f.x ? 1 : -1;
         if (roundkick && f.stamina >= 18 && f.roundkickCd <= 0) {
@@ -4626,15 +4486,12 @@
       return;
     }
 
-    // Pawanputra 360° Wind Flight for Hanuman / Fighter Lv.5+ (persists through aerial attacks & sky clashes)
     const airCombatAction = ['punch', 'kick', 'roundkick', 'cast', 'hurt'].includes(f.action);
     if (f.canFly && !grounded && !busy && up && f.stamina > 4) {
       if (!f.flying) playWindBoost();
       f.flying = true;
     } else if (grounded || f.stamina <= 2 || (!airCombatAction && busy)) {
       f.flying = false;
-    } else if (f.flying && !airCombatAction && !up && !stickActive && Math.abs(moveX) < 0.16 && Math.abs(moveY) < 0.16 && !(keys['s'] || keys['arrowdown'])) {
-      // Allow smooth hovering while in the sky unless descending or out of stamina
     }
 
     const stamRegen = f.charId === 'fighter' ? getFighterStats().stamRegen : (isHanumanSurge(f) ? 0.30 : 0.21);
@@ -4643,7 +4500,6 @@
     if (f.flying) f.stamina = Math.max(0, f.stamina - 0.16 * dtScale);
     else f.stamina = Math.min(100, f.stamina + stamRegen * dtScale);
 
-    // 3-Charge Multi-Air Dash (Kuro)
     if (!grounded && !busy && f.charId === 'kuro' && queuedDashDir !== 0 && f.airDashesLeft > 0 && f.dashCd <= 0 && f.stamina >= 12) {
       const dir = queuedDashDir;
       queuedDashDir = 0;
@@ -4661,7 +4517,6 @@
       return;
     }
 
-    // Flash Step Lightning Air-Dash (Fighter Lv.3+)
     if (!grounded && !busy && f.charId === 'fighter' && !f.canFly && queuedDashDir !== 0 && f.airDashesLeft > 0 && f.dashCd <= 0 && f.stamina >= 12) {
       const dir = queuedDashDir;
       queuedDashDir = 0;
@@ -4679,7 +4534,6 @@
       return;
     }
 
-    // Airborne Sky Blitz (Hanuman)
     if (!grounded && !busy && f.canFly && queuedDashDir !== 0 && f.dashCd <= 0 && f.stamina >= 14) {
       const dir = queuedDashDir;
       queuedDashDir = 0;
@@ -4696,7 +4550,6 @@
       return;
     }
 
-    // Mid-air Kick / Aerial Gada Strike (hold Down + Kick for Meteor Dive when flying)
     if (!grounded && !busy && kick && f.stamina >= 12) {
       f.stamina -= 12;
       f.facing = opp.x >= f.x ? 1 : -1;
@@ -4726,7 +4579,6 @@
       return;
     }
 
-    // Allow Sky-Drop Ultimate while flying too
     if (!grounded && !busy && superBtn && f.superMeter >= 100 && (f.charId === 'hanuman' || f.charId === 'fighter')) {
       triggerSuperMove(f);
       return;
@@ -4915,7 +4767,6 @@
       }
     }
 
-    // Ryu Kazan has his own dedicated AI & flight controller (updateRyuKazan)
     if (f.charId === 'ryu') {
       if (f.action === 'knockdown') {
         f.vx *= (f.y < FLOOR_Y ? 0.95 : 0.85);
@@ -5006,7 +4857,6 @@
       } else if (!grounded && oppAirborne && f.stamina > 12) {
         f.flying = true;
       } else if (!oppAirborne && f.flying) {
-        // Opponent is on the ground — descend smoothly to land instead of hovering forever
         if (f.y >= FLOOR_Y - 40 || f.stamina <= 10) {
           f.flying = false;
         }
@@ -5061,19 +4911,14 @@
       return;
     }
 
-    // =====================================================
-    // NISHAL ADAPTIVE MIMIC AI (Copies opponent techniques back at them — NEVER copies Hanuman)
-    // =====================================================
     if (f.charId === 'nishal') {
       f.copyReplyTimer = Math.max(0, (f.copyReplyTimer || 0) - dtScale);
       if (opp.charId === 'hanuman') {
-        // Explicit rule: Nishal does NOT copy Hanuman's divine techniques
         f.learnedSpecial = null;
         f.learnedSuper = null;
         f.learnedMelee = null;
         f.mimicBeamStyle = null;
       } else {
-        // Observe opponent's current action and learn their technique
         if (opp.action !== f.lastObservedAction) {
           f.lastObservedAction = opp.action;
           if (opp.action === 'cast') {
@@ -5101,7 +4946,6 @@
             f.copyReplyTimer = 22;
           }
         }
-        // Also learn from incoming opponent projectiles
         for (const b of energyBalls) {
           if (b.ownerSlot === opp.slot && !b.nishalLearned) {
             b.nishalLearned = true;
@@ -5123,34 +4967,34 @@
       spawnPopup(f.x, f.y - 148, 'COPIED!', '#67d8ff', 17);
       f.pendingSpecial = true;
       f.pendingSpecialFn = () => {
-      const sx = f.x + f.facing * 54;
-      const sy = f.y - 94;
-      if (style === 'kunai') {
-        for (const vy of [-2.2, 0, 2.2]) {
-          energyBalls.push({ x: sx, y: sy, vx: f.facing * 13.6, vy, life: 110, ownerSlot: f.slot, ownerName: f.name, damage: 2, isSuper: false, style: 'kunai', trail: [] });
+        const sx = f.x + f.facing * 54;
+        const sy = f.y - 94;
+        if (style === 'kunai') {
+          for (const vy of [-2.2, 0, 2.2]) {
+            energyBalls.push({ x: sx, y: sy, vx: f.facing * 13.6, vy, life: 110, ownerSlot: f.slot, ownerName: f.name, damage: 2, isSuper: false, style: 'kunai', trail: [] });
+          }
+          spawnSparks(sx, sy, '#a855f7', 16);
+          playEnergyFire(true);
+        } else if (style === 'solar') {
+          energyBalls.push({ x: sx, y: sy - 8, vx: f.facing * 11.8, life: 125, ownerSlot: f.slot, ownerName: f.name, damage: 2, isSuper: false, style: 'solar', trail: [] });
+          energyBalls.push({ x: sx - f.facing * 26, y: sy + 10, vx: f.facing * 12.2, life: 125, ownerSlot: f.slot, ownerName: f.name, damage: 2, isSuper: false, style: 'solar', trail: [] });
+          spawnSparks(sx, sy, '#fde047', 14);
+          playEnergyFire(true);
+        } else if (style === 'dragon_flame') {
+          energyBalls.push({ x: sx, y: sy, vx: f.facing * 9.5, vy: 0, speed: 9.5, turnRate: 0.14, life: 130, maxLife: 130, ownerSlot: f.slot, ownerName: f.name, damage: 4, isSuper: false, style: 'dragon_flame', trail: [] });
+          spawnSparks(sx, sy, '#ff7b1c', 16);
+          playEnergyFire(true);
+        } else if (style === 'crimson') {
+          energyBalls.push({ x: sx, y: sy, vx: f.facing * 10.6, life: 140, ownerSlot: f.slot, ownerName: f.name, damage: 3, isSuper: false, style: 'crimson', trail: [] });
+          spawnSparks(sx, sy, '#ff7b5c', 12);
+          playEnergyFire(false);
+        } else if (style === 'bolt') {
+          energyBalls.push({ x: sx, y: sy, vx: f.facing * 14.5, vy: 0, life: 105, ownerSlot: f.slot, ownerName: f.name, damage: 3, isSuper: false, style: 'bolt', trail: [] });
+          spawnSparks(sx, sy, '#7dd3fc', 14);
+          playEnergyFire(true);
+        } else {
+          fireSpecial(f);
         }
-        spawnSparks(sx, sy, '#a855f7', 16);
-        playEnergyFire(true);
-      } else if (style === 'solar') {
-        energyBalls.push({ x: sx, y: sy - 8, vx: f.facing * 11.8, life: 125, ownerSlot: f.slot, ownerName: f.name, damage: 2, isSuper: false, style: 'solar', trail: [] });
-        energyBalls.push({ x: sx - f.facing * 26, y: sy + 10, vx: f.facing * 12.2, life: 125, ownerSlot: f.slot, ownerName: f.name, damage: 2, isSuper: false, style: 'solar', trail: [] });
-        spawnSparks(sx, sy, '#fde047', 14);
-        playEnergyFire(true);
-      } else if (style === 'dragon_flame') {
-        energyBalls.push({ x: sx, y: sy, vx: f.facing * 9.5, vy: 0, speed: 9.5, turnRate: 0.14, life: 130, maxLife: 130, ownerSlot: f.slot, ownerName: f.name, damage: 4, isSuper: false, style: 'dragon_flame', trail: [] });
-        spawnSparks(sx, sy, '#ff7b1c', 16);
-        playEnergyFire(true);
-      } else if (style === 'crimson') {
-        energyBalls.push({ x: sx, y: sy, vx: f.facing * 10.6, life: 140, ownerSlot: f.slot, ownerName: f.name, damage: 3, isSuper: false, style: 'crimson', trail: [] });
-        spawnSparks(sx, sy, '#ff7b5c', 12);
-        playEnergyFire(false);
-      } else if (style === 'bolt') {
-        energyBalls.push({ x: sx, y: sy, vx: f.facing * 14.5, vy: 0, life: 105, ownerSlot: f.slot, ownerName: f.name, damage: 3, isSuper: false, style: 'bolt', trail: [] });
-        spawnSparks(sx, sy, '#7dd3fc', 14);
-        playEnergyFire(true);
-      } else {
-        fireSpecial(f);
-      }
       };
     };
 
@@ -5209,7 +5053,6 @@
         f.aiCooldown = 36 * cfg.cdMult;
         return;
       }
-      // Nishal counter-copies Dash when opponent used Dash
       if (f.charId === 'nishal' && opp.charId !== 'hanuman' && f.learnedMelee === 'dash' && dist > 140 && dist < 340 && f.stamina >= 18 && f.aiCooldown <= 0 && Math.random() < 0.36 * cfg.aggro) {
         f.stamina -= 14;
         f.vx = f.facing * 13.5;
@@ -5248,7 +5091,6 @@
       stepSmoothHorizontal(f, 0, 0, dtScale);
       f.action = getGroundedLocomotionStance(f);
       if (f.aiCooldown <= 0) {
-        // Nishal directs learned melee technique (like 360° Spin Kick) back at opponent
         if (f.charId === 'nishal' && opp.charId !== 'hanuman' && f.learnedMelee === 'roundkick' && f.stamina >= 28 && Math.random() < 0.52 * cfg.aggro) {
           f.stamina -= 28;
           f.vx = f.facing * 4.8;
@@ -5518,7 +5360,7 @@
 
         if (activeStoryStage >= STORY_STAGES.length) {
           overlayTitle.textContent = 'DOJO CHAMPION 👑';
-          overlaySub.textContent = `FIGHTER (LV.6) CONQUERED ALL 6 BOSSES  •  ${c1.winQuote}`;
+          overlaySub.textContent = `FIGHTER (LV.6) CONQUERED ALL 6 BOSSES • ${c1.winQuote}`;
           unlockBannerEl.textContent = '👑 STORY COMPLETE — FIGHTER MASTERED THE STORM!';
           unlockBannerEl.classList.add('show');
           startBtn.textContent = 'REPLAY FINAL BOSS';
@@ -5537,7 +5379,7 @@
       } else {
         unlockBannerEl.classList.remove('show');
         overlayTitle.textContent = `${c1.name} WINS`;
-        overlaySub.textContent = `${p1Rounds}–${p2Rounds}  •  ${c1.winQuote}`;
+        overlaySub.textContent = `${p1Rounds}–${p2Rounds} • ${c1.winQuote}`;
         startBtn.textContent = 'REMATCH';
       }
       endOverlayTimer = 65;
@@ -5549,7 +5391,7 @@
       saveStats();
       unlockBannerEl.classList.remove('show');
       overlayTitle.textContent = `${c2.name} WINS`;
-      overlaySub.textContent = `${p2Rounds}–${p1Rounds}  •  ${c2.winQuote}`;
+      overlaySub.textContent = `${p2Rounds}–${p1Rounds} • ${c2.winQuote}`;
       startBtn.textContent = gameMode === 'story' ? `RETRY STAGE ${activeStoryStage}` : 'REMATCH';
       endOverlayTimer = 65;
       triggerBanner(`${c2.name} TAKES THE MATCH`, 65);
@@ -5572,7 +5414,6 @@
     const camShiftX = camX - W * 0.5;
     const camShiftY = camY - (FLOOR_Y - 120);
 
-    // 1. Expanded Open-Sky Night Gradient (covers high aerial battles + zoom-out margins)
     const sky = ctx.createLinearGradient(0, -860, 0, H + 120);
     sky.addColorStop(0, '#050811');
     sky.addColorStop(0.32, '#0d1527');
@@ -5581,7 +5422,6 @@
     ctx.fillStyle = sky;
     ctx.fillRect(-520, -900, W + 1040, H + 1150);
 
-    // 2. Parallax Full Moon & Halo high in the storm sky
     const moonX = W * 0.76 + camShiftX * 0.82;
     const moonY = -280 + camShiftY * 0.80;
     const moonGlow = ctx.createRadialGradient(moonX, moonY, 18, moonX, moonY, 210);
@@ -5598,7 +5438,6 @@
     ctx.arc(moonX, moonY, 44, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Distant Mountain Silhouettes (0.28x parallax)
     const mOffX = camShiftX * 0.72;
     const mOffY = camShiftY * 0.65;
     ctx.fillStyle = '#0e1626';
@@ -5616,7 +5455,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // 4. Drifting Storm Clouds in the Upper Sky (0.35x parallax)
     const cOffX = camShiftX * 0.65;
     const cOffY = camShiftY * 0.55;
     for (const cl of stormClouds) {
@@ -5634,7 +5472,6 @@
       ctx.fill();
     }
 
-    // 5. Open-Sky Rain Streaks above the Dojo Roof
     ctx.strokeStyle = 'rgba(175, 210, 250, 0.22)';
     ctx.lineWidth = 1.25;
     for (const r of raindrops) {
@@ -5646,7 +5483,6 @@
       }
     }
 
-    // 6. Ground-Level Wooden Dojo & 6 Shoji Windows
     const winH = WIN_BOT - WIN_TOP;
     const winW = 166;
     const winStep = 196;
@@ -5684,7 +5520,6 @@
       ctx.stroke();
     }
 
-    // Wooden dojo frame & side wings
     ctx.fillStyle = '#191412';
     ctx.fillRect(-520, WIN_TOP - 16, W + 1040, 22);
     ctx.fillRect(-520, WIN_BOT, W + 1040, FLOOR_Y - WIN_BOT);
@@ -5693,7 +5528,6 @@
       ctx.fillRect(px, WIN_TOP - 12, 28, FLOOR_Y - (WIN_TOP - 12));
     }
 
-    // Curved Japanese Dojo Roof Eaves opening into the Storm Sky
     ctx.fillStyle = '#120f11';
     ctx.beginPath();
     ctx.moveTo(-420, WIN_TOP - 10);
@@ -5710,7 +5544,6 @@
     ctx.quadraticCurveTo(W * 0.5, WIN_TOP - 54, W + 420, WIN_TOP - 10);
     ctx.stroke();
 
-    // Extended Dojo Floor (handles zoomed-out camera cleanly)
     const floorGrad = ctx.createLinearGradient(0, FLOOR_Y - 10, 0, H + 120);
     floorGrad.addColorStop(0, '#2b2019');
     floorGrad.addColorStop(0.35, '#1e1612');
@@ -5727,7 +5560,6 @@
       ctx.stroke();
     }
 
-    // Swaying Dojo Lantern hanging from the roof beam
     const lx = W / 2 + Math.sin(lanternAngle) * 16;
     const ly = 112;
     ctx.strokeStyle = '#0e0c0b';
@@ -6048,18 +5880,17 @@
         ctx.fillStyle = st.gold;
         ctx.fillRect(P0.x - 24, P0.y - 7, 48, 4);
       } else if (st.fighterHero) {
-      // Thick rope belt & gold coin charm
-      ctx.fillStyle = st.rope;
-      ctx.strokeStyle = INK_COLOR;
-      ctx.lineWidth = 1.3;
-      fillRoundedRect(P0.x - 19, P0.y - 7, 38, 7, 3);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = st.coin;
-      ctx.beginPath();
-      ctx.arc(P0.x + 8, P0.y + 4, 4.5, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-    }
-    if (st.hoodie) {
+        ctx.fillStyle = st.rope;
+        ctx.strokeStyle = INK_COLOR;
+        ctx.lineWidth = 1.3;
+        fillRoundedRect(P0.x - 19, P0.y - 7, 38, 7, 3);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = st.coin;
+        ctx.beginPath();
+        ctx.arc(P0.x + 8, P0.y + 4, 4.5, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      if (st.hoodie) {
         ctx.strokeStyle = st.topTrim; ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(N.x + nx * 3, N.y + ny * 3);
@@ -6299,7 +6130,6 @@
     }
 
     if (st.fighterHero) {
-      // Cheek bandage
       if (!isBackTurned) {
         ctx.fillStyle = '#f1e7d3';
         ctx.strokeStyle = INK_COLOR;
@@ -6307,7 +6137,6 @@
         ctx.fillRect(1, 0.5, 6, 2.8);
         ctx.strokeRect(1, 0.5, 6, 2.8);
       }
-      // Amber headband + flowing tails
       const tailWave = Math.sin(now * 0.014) * 3.5;
       ctx.fillStyle = st.headband;
       ctx.strokeStyle = INK_COLOR;
@@ -6365,7 +6194,6 @@
     const mScale = st.hanuman ? 1.25 : 1.0;
     const bodyScale = surge ? 1.18 : 1.0;
 
-    // Sky-Drop target ring on floor during Hanuman's vajra_leap
     if (f.action === 'vajra_leap') {
       const pulse = 55 + Math.sin(now * 0.03) * 14;
       ctx.save();
@@ -6393,7 +6221,6 @@
 
     const currentStance = stanceOf(f);
 
-    // Pawanputra Wind Flight golden rings under Hanuman's feet
     if (f.flying) {
       const r1 = 30 + Math.sin(now * 0.025) * 6;
       const r2 = 20 + Math.cos(now * 0.03) * 5;
@@ -6438,10 +6265,8 @@
 
     if (st.hanuman) drawHanumanTail(J.pelvis, st, now, f.action, f.flying);
     if (st.fighterHero) {
-      // Flowing Straw Cloak (Mino) & Slung Bamboo Kasa Hat on back
       const cloakSway = Math.sin(now * 0.008) * 6 - f.vx * f.facing * 1.4;
       ctx.save();
-      // Bamboo hat slung behind shoulders
       ctx.fillStyle = st.strawDark;
       ctx.strokeStyle = INK_COLOR;
       ctx.lineWidth = 1.5;
@@ -6453,7 +6278,6 @@
       ctx.beginPath();
       ctx.ellipse(J.shoulder.x - 14, J.shoulder.y - 4, 10, 15, -0.35, 0, Math.PI * 2);
       ctx.stroke();
-      // Straw rain cape draping behind back
       ctx.fillStyle = st.straw;
       ctx.strokeStyle = INK_COLOR;
       ctx.lineWidth = 1.4;
@@ -6569,7 +6393,6 @@
       ctx.restore();
     }
 
-    // Strike smears
     if (currentStance === 'punch' && f.actionTimer > 5 && f.actionTimer < 12) {
       ctx.strokeStyle = st.hanuman ? 'rgba(253, 224, 71, 0.58)' : 'rgba(255, 240, 190, 0.45)';
       ctx.lineWidth = st.hanuman ? 14 : 10;
@@ -6719,7 +6542,6 @@
     for (const bm of beams) {
       const fade = Math.min(1, bm.life / 10);
       const prog = bm.maxLife > 0 ? Math.max(0, Math.min(1, 1 - bm.life / bm.maxLife)) : 0.5;
-      // Match the 3-pump hand thrust cycle so each push swells the beam!
       const pumpWave = Math.max(0, Math.cos(((prog * 3.0) % 1.0) * Math.PI * 2));
       const pulse = Math.sin(now * 0.06) * 4 + pumpWave * 16;
       const outerH = (54 + pulse) * fade;
@@ -6937,13 +6759,17 @@
   }
 
   // =====================================================
-  // MAIN LOOP
+  // MAIN LOOP (WITH FRAME-GAP AUTO-PAUSE & DOUBLE-KO DRAW)
   // =====================================================
   let lastTime = performance.now();
 
   function loop(now) {
-    const rawDt = (now - lastTime) / 16.667;
+    const elapsedMs = now - lastTime;
     lastTime = now;
+    if (elapsedMs > 500 && state === 'fight' && !paused) {
+      forceAutoPause();
+    }
+    const rawDt = elapsedMs / 16.667;
     const dt = paused ? 0 : Math.min(rawDt, 2.5);
 
     if (!paused) {
@@ -6993,13 +6819,12 @@
           updatePlayer(dtScale);
           updateCPU(dtScale);
 
-          // Dedicated Ryu Kazan controller (runs BEFORE applyPhysics so flight & movement never conflict)
           const ryuFlyHeld = Boolean(keys['f'] || keys['w'] || keys['arrowup'] || (stick.active && stick.mag > 0.16 && stick.y < -0.42));
           const ryuLeft = Boolean(keys['a'] || keys['arrowleft'] || (stick.active && stick.mag > 0.16 && stick.x < -0.20));
           const ryuRight = Boolean(keys['d'] || keys['arrowright'] || (stick.active && stick.mag > 0.16 && stick.x > 0.20));
           const ryuJump = Boolean(keys['w'] || keys['arrowup'] || (stick.active && stick.mag > 0.16 && stick.y < -0.42));
           const ryuDown = Boolean(keys['s'] || keys['arrowdown'] || (stick.active && stick.mag > 0.16 && stick.y > 0.42));
-          const ryuStepPressed = Boolean(keys['q'] || touchState.ryu_step);
+          const ryuStepPressed = Boolean(keys['q'] || touchState.ryu_step || touchState.super);
           const ryuFlamePressed = Boolean(keys['e'] || touchState.energy);
           const ryuTransformHeld = Boolean(keys['t']);
 
@@ -7044,7 +6869,6 @@
             let aiStepTrigger = false;
             let aiFlameTrigger = false;
             let aiTransformHeld = false;
-
             let aiMeleeAction = null;
 
             if (!isHuman && opp && !busyRk) {
@@ -7059,7 +6883,6 @@
                 aiTransformHeld = true;
               }
 
-              // Clean hysteresis for CPU Ryu flight (prevents mid-air 35-stamina stutter!)
               const oppHigh = FLOOR_Y - opp.y > 95;
               if (fighter.flying) {
                 if (rk.stamina <= 10 || rk.flightExhausted) {
@@ -7095,7 +6918,6 @@
                 if (distX <= 118 && distY < 96) {
                   const roll = Math.random();
                   if (roll < 0.24 && (rk.shadowStepCd || 0) <= 0 && rk.stamina >= RK.MOVES.shadowStep.staminaCost) {
-                    // Teleport escape/reposition when pressured up close
                     aiStepTrigger = true;
                     fighter._ryuAiCd = 26 * aiCfg.cdMult;
                   } else if (roll < 0.56) {
@@ -7118,7 +6940,6 @@
               }
             }
 
-            // Keep flight active during aerial attacks & sky clashes (no mid-air drop/snap!)
             let stillFlying = fighter.flying;
             if (airCombatRk && fighter.flying && !groundedRk && rk.stamina > 2) {
               stillFlying = true;
@@ -7161,7 +6982,6 @@
                 fighter.action = 'jump';
               }
 
-              // Execute CPU melee attack AFTER movement/stance update so it is never overwritten!
               if (aiMeleeAction) {
                 if (aiMeleeAction === 'punch') {
                   fighter.vx = fighter.facing * 3.8;
@@ -7184,7 +7004,6 @@
                 if (isHuman) fighter._stepLock = true;
                 const landing = RK.shadowStepLanding(rk, opp, W);
                 if (landing) {
-                  // Leave departure spark & afterimage where Ryu vanished
                   spawnSparks(fighter.x, fighter.y - 80, '#ff7b1c', 16);
                   afterimages.push({
                     x: fighter.x, y: fighter.y, facing: fighter.facing,
@@ -7193,7 +7012,6 @@
                     life: 14
                   });
 
-                  // Most of the time (~72%) teleport FARTHER away from the opponent; sometimes (~28%) right next to them
                   const teleportFar = !isHuman ? (Math.random() < 0.72) : false;
                   let destX = landing.x;
                   let destY = opp.y;
@@ -7203,7 +7021,6 @@
                     const farDist = 270 + Math.random() * 140;
                     const leftSpot = Math.max(margin, opp.x - farDist);
                     const rightSpot = Math.min(W - margin, opp.x + farDist);
-                    // Pick the side with more open space away from the opponent
                     const leftGap = Math.abs(opp.x - leftSpot);
                     const rightGap = Math.abs(rightSpot - opp.x);
                     destX = leftGap >= rightGap ? leftSpot : rightSpot;
@@ -7233,7 +7050,6 @@
 
                   if (teleportFar) {
                     spawnPopup(destX, destY - 145, 'FAR STEP!', '#ff9e2c', 17);
-                    // Immediately follow up a far teleport with a homing Dragon Flame if stamina allows
                     if (rk.stamina >= RK.MOVES.dragonFlame.staminaCost && (rk.dragonFlameCd || 0) <= 0) {
                       rk.stamina -= RK.MOVES.dragonFlame.staminaCost;
                       rk.dragonFlameCd = RK.MOVES.dragonFlame.cooldown;
@@ -7339,7 +7155,9 @@
           updateEnergyBalls(dtScale);
           updateBeams(dtScale);
           updateShockwaves(dtScale);
-          if (p1.hp <= 0) endRound('p2');
+          // QA Fix: Check simultaneous double knock-out BEFORE single-side KO checks
+          if (p1.hp <= 0 && p2.hp <= 0) endRound('draw');
+          else if (p1.hp <= 0) endRound('p2');
           else if (p2.hp <= 0) endRound('p1');
         }
       } else if (state === 'round_over') {
@@ -7412,6 +7230,7 @@
     drawAfterimages(dt);
     drawShockwaves();
     drawSkyBolts(dt);
+
     function drawRyuCelShaded(fighter) {
       const RK = window.RyuKazan;
       if (!RK || !fighter._offCanvas) {
@@ -7425,7 +7244,6 @@
       octx.save();
       octx.translate(130, 210);
       octx.scale(fighter.facing * (fighter.transformed ? 1.12 : 1.0), fighter.transformed ? 1.12 : 1.0);
-      // Pose is already smoothly blended by updatePose() (supports fly, jump, punch, kick, hurt, knockdown)
       const J = applyGroundedFootPlant(fighter, solveRig(fighter.pose));
       const st = ROSTER.ryu.style;
       const hairCol = fighter.transformed ? RK.APPEARANCE.hairTransformed : RK.APPEARANCE.hairNormal;
@@ -7480,7 +7298,6 @@
 
       ctx.drawImage(oc, fighter.x - 130, fighter.y - 210);
 
-      // Unshaded aura & glow drawn on top
       if (fighter.transformed || fighter.chargingTransform) {
         const rad = fighter.transformed ? RK.AURA.transformAuraRadius : RK.AURA.haloRadius;
         const grad = ctx.createRadialGradient(fighter.x, fighter.y - 80, 10, fighter.x, fighter.y - 80, rad);
@@ -7519,9 +7336,12 @@
 })();
 </script>
 <script>
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      try {
+        const sw = navigator.serviceWorker.register('./sw.js');
+        if (sw && typeof sw.catch === 'function') sw.catch(function () {});
+      } catch (e) {}
     });
   }
 </script>
