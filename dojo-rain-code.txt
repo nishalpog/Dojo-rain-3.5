@@ -223,7 +223,7 @@
 
   #center-hud {
     text-align: center;
-    min-width: 108px;
+    min-width: 136px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -245,8 +245,57 @@
   .hud-actions {
     margin-top: 4px;
     display: flex;
-    gap: 6px;
+    gap: 5px;
     pointer-events: auto;
+  }
+  .hud-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    flex-shrink: 0;
+  }
+  .hud-btn:hover {
+    border-color: rgba(242, 207, 109, 0.72);
+    color: #fff3b0;
+  }
+  #menu-fullscreen-btn {
+    position: absolute;
+    top: max(12px, calc(6px + env(safe-area-inset-top)));
+    right: max(14px, calc(8px + env(safe-area-inset-right)));
+    z-index: 24;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(14, 18, 28, 0.85);
+    color: #e2e8f0;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  #menu-fullscreen-btn:hover {
+    border-color: #f2cf6d;
+    color: #f2cf6d;
+  }
+  #menu-fullscreen-btn.active-toggle {
+    border-color: #f2cf6d;
+    color: #f2cf6d;
+    background: rgba(230, 193, 92, 0.2);
+  }
+  #menu-fullscreen-btn:active { transform: scale(0.94); }
+  #menu-fullscreen-btn.hidden { display: none !important; }
+  #menu-fullscreen-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    flex-shrink: 0;
   }
   .hud-btn {
     width: 30px;
@@ -435,7 +484,7 @@
   }
   button.secondary:active { transform: translateY(1px); }
 
-  /* ---------- Controls & Moves Modal (Clean 2-Column) ---------- */
+  /* ---------- Controls & Moves Modal (Mobile Touch Only) ---------- */
   #controls-modal {
     position: absolute;
     inset: 0;
@@ -447,6 +496,9 @@
     z-index: 30;
   }
   #controls-modal.hidden { display: none; }
+  #controls-modal .modal-card {
+    width: min(460px, 94%);
+  }
 
   .modal-card {
     width: min(780px, 96%);
@@ -492,12 +544,9 @@
 
   .ctrl-columns {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 12px;
     margin-bottom: 12px;
-  }
-  @media (max-width: 560px) {
-    .ctrl-columns { grid-template-columns: 1fr; }
   }
   .ctrl-card {
     background: rgba(10, 14, 22, 0.8);
@@ -943,6 +992,157 @@
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
   .stage-card.cleared .stage-reward { color: #86efac; }
+
+  /* ---------- Practice Mode & Interactive Tutorial ---------- */
+  .t-btn.btn-dragon {
+    right: calc(var(--btn) * 2.58);
+    bottom: calc(var(--btn) * 0.14);
+    border-color: #fde047;
+    color: #fef08a;
+    background: rgba(180, 83, 9, 0.45);
+  }
+  .t-btn.btn-dragon.active {
+    background: rgba(250, 204, 21, 0.55);
+    border-color: #fffbeb;
+    box-shadow: 0 0 16px rgba(253, 224, 71, 0.9);
+  }
+
+  #practice-panel {
+    position: absolute;
+    top: max(70px, calc(64px + env(safe-area-inset-top)));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    width: min(740px, 94%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+  }
+  #practice-panel.hidden { display: none !important; }
+
+  .prac-toolbar {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: rgba(9, 13, 22, 0.86);
+    border: 1px solid rgba(125, 211, 252, 0.34);
+    border-radius: 999px;
+    padding: 4px 8px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  }
+  .prac-chip {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #cbd5e1;
+    font-size: clamp(8.5px, 0.95vw, 10.5px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .prac-chip.active {
+    background: rgba(56, 189, 248, 0.25);
+    border-color: #38bdf8;
+    color: #f0f9ff;
+  }
+  .prac-chip.action-chip {
+    border-color: rgba(242, 207, 109, 0.45);
+    color: #fde68a;
+    background: rgba(230, 193, 92, 0.12);
+  }
+  .prac-chip.action-chip:active,
+  .prac-chip:active { transform: scale(0.94); }
+  .prac-sep {
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.18);
+    margin: 0 2px;
+  }
+
+  .prac-lesson-card {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: min(560px, 98%);
+    background: linear-gradient(90deg, rgba(13, 20, 34, 0.90), rgba(16, 26, 44, 0.90));
+    border: 1.5px solid rgba(242, 207, 109, 0.55);
+    border-radius: 9px;
+    padding: 6px 11px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+    transition: border-color 0.18s, box-shadow 0.18s, transform 0.15s;
+  }
+  .prac-lesson-card.done {
+    border-color: #4ade80;
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.45);
+  }
+  .prac-lesson-card.hidden { display: none !important; }
+  .prac-lesson-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    text-align: left;
+  }
+  .prac-step-kicker {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: #f2cf6d;
+    text-transform: uppercase;
+  }
+  .prac-lesson-card.done .prac-step-kicker { color: #86efac; }
+  .prac-step-title {
+    font-size: clamp(10.5px, 1.25vw, 13px);
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.22;
+  }
+  .prac-step-sub {
+    font-size: clamp(9.5px, 1.05vw, 11px);
+    color: #93c5fd;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .prac-lesson-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .prac-nav-btn {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #e2e8f0;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+  .prac-nav-btn:active { transform: scale(0.93); }
+
+  @media (max-height: 440px) {
+    #practice-panel {
+      top: max(54px, calc(50px + env(safe-area-inset-top)));
+      gap: 3px;
+    }
+    .prac-toolbar { padding: 2px 6px; gap: 3px; }
+    .prac-chip { padding: 2px 6px; font-size: 8.5px; }
+    .prac-lesson-card { padding: 4px 9px; }
+  }
 </style>
 </head>
 <body>
@@ -969,8 +1169,16 @@
         <div id="timer">60</div>
         <div class="hud-actions">
           <button class="hud-btn" id="btn-stick-toggle" title="Toggle 360° Touch Controls">🕹️</button>
-          <button class="hud-btn" id="btn-pause" title="Pause (P)">⏸</button>
+          <button class="hud-btn" id="btn-pause" title="Pause">⏸</button>
           <button class="hud-btn" id="btn-mute" title="Mute / Unmute">🔊</button>
+          <button class="hud-btn" id="btn-fullscreen" title="Fullscreen &amp; Landscape" aria-label="Fullscreen &amp; Landscape">
+            <svg class="fs-ico-enter" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+            <svg class="fs-ico-exit" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+              <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -986,16 +1194,55 @@
       </div>
     </div>
 
+    <!-- Practice Mode Interactive Bar & Step-by-Step Dojo Guide -->
+    <div id="practice-panel" class="hidden">
+      <div class="prac-toolbar">
+        <button class="prac-chip active" data-pchar="fighter">FIGHTER</button>
+        <button class="prac-chip" data-pchar="nishal">NISHAL</button>
+        <button class="prac-chip" data-pchar="hanuman">HANUMAN</button>
+        <button class="prac-chip" data-pchar="kamo">KAMO</button>
+        <button class="prac-chip" data-pchar="kai">KAI</button>
+        <button class="prac-chip" data-pchar="ryu">RYU</button>
+        <button class="prac-chip" data-pchar="kuro">KURO</button>
+        <span class="prac-sep"></span>
+        <button class="prac-chip action-chip" id="prac-dummy-btn">DUMMY: STAND</button>
+        <button class="prac-chip action-chip" id="prac-guide-toggle">GUIDE: ON</button>
+        <button class="prac-chip action-chip" id="prac-reset-btn">RESET</button>
+      </div>
+      <div class="prac-lesson-card" id="prac-lesson-card">
+        <div class="prac-lesson-main">
+          <div class="prac-step-kicker" id="prac-step-kicker">LESSON 1 / 7 • HOW TO PLAY</div>
+          <div class="prac-step-title" id="prac-step-title">Tilt the 360° Joystick Left or Right to Move</div>
+          <div class="prac-step-sub" id="prac-step-sub">Push gently to walk or tilt all the way to sprint across the dojo.</div>
+        </div>
+        <div class="prac-lesson-btns">
+          <button class="prac-nav-btn" id="prac-prev-step" title="Previous Lesson">◀</button>
+          <button class="prac-nav-btn" id="prac-next-step" title="Skip / Next Lesson">NEXT ▶</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Pause Overlay -->
     <div id="pause-overlay" class="hidden">
       <h2>PAUSED</h2>
       <button class="primary" id="resume-btn">RESUME</button>
+      <button class="secondary" id="pause-practice-btn">PRACTICE MODE</button>
+      <button class="secondary" id="pause-fs-btn">FULLSCREEN &amp; LANDSCAPE</button>
       <button class="secondary" id="pause-controls-btn">CONTROLS &amp; MOVES</button>
       <button class="diff-btn" id="menu-btn">CHARACTER SELECT</button>
     </div>
 
     <!-- Main Menu Overlay -->
     <div id="overlay">
+      <button type="button" id="menu-fullscreen-btn" title="Fullscreen &amp; Landscape">
+        <svg class="fs-ico-enter" viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+        <svg class="fs-ico-exit" viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        </svg>
+        <span id="menu-fs-label">FULLSCREEN</span>
+      </button>
       <div class="kicker">WOODEN DOJO • BEST OF 3 WIDESCREEN</div>
       <h1 id="overlay-title">DOJO RAIN</h1>
       <div class="matchup" id="overlay-sub">HANUMAN vs KAI MERCER</div>
@@ -1038,6 +1285,7 @@
 
       <div class="menu-cta-row">
         <button class="primary" id="start-btn">RING BELL</button>
+        <button class="secondary" id="open-practice-btn">PRACTICE MODE</button>
         <button class="secondary" id="open-story-btn">STORY MODE</button>
         <button class="secondary" id="open-controls-btn">CONTROLS &amp; MOVES</button>
       </div>
@@ -1071,7 +1319,7 @@
       </div>
     </div>
 
-    <!-- Clean 2-Column Controls & Moves Modal -->
+    <!-- Mobile Touch Controls & Moves Modal -->
     <div id="controls-modal" class="hidden">
       <div class="modal-card">
         <div class="modal-header">
@@ -1084,7 +1332,7 @@
 
         <div class="ctrl-columns">
           <div class="ctrl-card">
-            <div class="ctrl-card-title">360° Touch Joystick (Mobile)</div>
+            <div class="ctrl-card-title">360° Touch Controls</div>
             <ul class="ctrl-list">
               <li><span class="kbd">TILT STICK</span><span class="ctrl-desc">Analog Walk / Run</span></li>
               <li><span class="kbd">FLICK ◀ / ▶</span><span class="ctrl-desc" id="m-touch-dash">Sky Blitz Air-Dash</span></li>
@@ -1093,21 +1341,6 @@
               <li><span class="kbd">SPIN</span><span class="ctrl-desc" id="m-touch-spin">Gada &amp; Tail Whip 360°</span></li>
               <li><span class="kbd" id="m-touch-sp-key">VAJRA</span><span class="ctrl-desc" id="m-touch-sp">Vajra Shockwave</span></li>
               <li><span class="kbd" id="m-touch-su-key">SMASH</span><span class="ctrl-desc" id="m-touch-su">Sky-Drop Maha Vajra</span></li>
-            </ul>
-          </div>
-
-          <div class="ctrl-card gold">
-            <div class="ctrl-card-title">Keyboard Controls (Desktop)</div>
-            <ul class="ctrl-list">
-              <li><span class="kbd">A / D</span><span class="ctrl-desc">Move (2× Tap to Dash)</span></li>
-              <li><span class="kbd">W / ▲</span><span class="ctrl-desc" id="m-key-jump">Jump (+Hold to Fly)</span></li>
-              <li><span class="kbd">S / ▼</span><span class="ctrl-desc">Fast Descend (Flying)</span></li>
-              <li><span class="kbd">J</span><span class="ctrl-desc">Jab Strike</span></li>
-              <li><span class="kbd">K</span><span class="ctrl-desc" id="m-key-kick">High Kick / Meteor Dive</span></li>
-              <li><span class="kbd">SPACE</span><span class="ctrl-desc" id="m-key-spin">360° Spin Attack</span></li>
-              <li><span class="kbd">E</span><span class="ctrl-desc" id="m-key-sp">Vajra Shockwave</span></li>
-              <li><span class="kbd">Q</span><span class="ctrl-desc" id="m-key-su">Sky-Drop Maha Vajra</span></li>
-              <li><span class="kbd">P</span><span class="ctrl-desc">Pause / Menu</span></li>
             </ul>
           </div>
         </div>
@@ -1137,6 +1370,7 @@
         <button class="t-btn btn-energy energy" id="btn-energy" data-key="energy">VAJRA</button>
         <button class="t-btn btn-super super cooldown" id="btn-super" data-key="super">SMASH</button>
         <button class="t-btn btn-step energy hidden" id="btn-ryu-step" data-key="ryu_step">STEP</button>
+        <button class="t-btn btn-dragon energy hidden" id="btn-ryu-transform" data-key="ryu_transform">FORM</button>
       </div>
     </div>
   </div>
@@ -1144,11 +1378,67 @@
 
 <script>
 // =====================================================
-// MEDIAN BRIDGE, PERMANENT LANDSCAPE LOCK & URL GUARD
+// MEDIAN BRIDGE, FULLSCREEN & LANDSCAPE TOGGLE & URL GUARD
 // =====================================================
 (function () {
   "use strict";
   const ALLOWED_HOSTS = new Set(["nishalpog.github.io", "localhost", "127.0.0.1", ""]);
+  let medianImmersiveOn = false;
+
+  function getFullscreenElement() {
+    return (
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement ||
+      null
+    );
+  }
+
+  function isFullscreenActive() {
+    return Boolean(getFullscreenElement() || medianImmersiveOn);
+  }
+
+  function lockLandscapeOrientation() {
+    try {
+      const bridge = window.median || window.gonative;
+      if (bridge && bridge.screen && typeof bridge.screen.setOrientation === "function") {
+        bridge.screen.setOrientation({ orientation: "landscape" });
+      }
+      if (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.lock === "function") {
+        const lockRes = screen.orientation.lock("landscape");
+        if (lockRes && typeof lockRes.catch === "function") lockRes.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function syncFullscreenButtons() {
+    const active = isFullscreenActive();
+    const hudFsBtn = document.getElementById("btn-fullscreen");
+    const menuFsBtn = document.getElementById("menu-fullscreen-btn");
+    const menuFsLabel = document.getElementById("menu-fs-label");
+    const pauseFsBtn = document.getElementById("pause-fs-btn");
+
+    if (hudFsBtn) {
+      hudFsBtn.classList.toggle("active-toggle", active);
+      hudFsBtn.title = active ? "Exit Fullscreen" : "Fullscreen & Landscape";
+    }
+    if (menuFsBtn) {
+      menuFsBtn.classList.toggle("active-toggle", active);
+    }
+    if (menuFsLabel) {
+      menuFsLabel.textContent = active ? "EXIT FULL" : "FULLSCREEN";
+    }
+    if (pauseFsBtn) {
+      pauseFsBtn.textContent = active ? "EXIT FULLSCREEN" : "FULLSCREEN & LANDSCAPE";
+    }
+    document.querySelectorAll(".fs-ico-enter").forEach(function (el) {
+      el.style.display = active ? "none" : "";
+    });
+    document.querySelectorAll(".fs-ico-exit").forEach(function (el) {
+      el.style.display = active ? "" : "none";
+    });
+  }
 
   function applyNativeWrapperSettings() {
     try {
@@ -1160,22 +1450,87 @@
         if (bridge.systembars && typeof bridge.systembars.set === "function") {
           bridge.systembars.set({ style: "light", color: "#07090d", overlay: true });
         }
-        if (bridge.screen && typeof bridge.screen.setOrientation === "function") {
-          bridge.screen.setOrientation({ orientation: "landscape" });
+        if (bridge.android && bridge.android.screen && typeof bridge.android.screen.fullScreen === "function") {
+          bridge.android.screen.fullScreen();
+          medianImmersiveOn = true;
         }
       }
-      if (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.lock === "function") {
-        const lockRes = screen.orientation.lock("landscape");
-        if (lockRes && typeof lockRes.catch === "function") lockRes.catch(function () {});
-      }
+      lockLandscapeOrientation();
+      syncFullscreenButtons();
     } catch (e) {}
   }
 
+  function toggleFullscreenAndLandscape(e) {
+    if (e && typeof e.preventDefault === "function") {
+      e.stopPropagation();
+    }
+    try {
+      const bridge = window.median || window.gonative;
+      if (bridge && bridge.android && bridge.android.screen) {
+        if (!medianImmersiveOn && typeof bridge.android.screen.fullScreen === "function") {
+          bridge.android.screen.fullScreen();
+          medianImmersiveOn = true;
+        } else if (medianImmersiveOn && typeof bridge.android.screen.normal === "function") {
+          bridge.android.screen.normal();
+          medianImmersiveOn = false;
+        } else if (typeof bridge.android.screen.fullScreen === "function") {
+          bridge.android.screen.fullScreen();
+          medianImmersiveOn = true;
+        }
+        lockLandscapeOrientation();
+        syncFullscreenButtons();
+        return;
+      }
+
+      if (!getFullscreenElement()) {
+        const target = document.documentElement;
+        const req =
+          target.requestFullscreen ||
+          target.webkitRequestFullscreen ||
+          target.mozRequestFullScreen ||
+          target.msRequestFullscreen;
+        if (typeof req === "function") {
+          const p = req.call(target, { navigationUI: "hide" });
+          if (p && typeof p.then === "function") {
+            p.then(function () {
+              lockLandscapeOrientation();
+              syncFullscreenButtons();
+            }).catch(function () {});
+          }
+        }
+        lockLandscapeOrientation();
+      } else {
+        const exit =
+          document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.mozCancelFullScreen ||
+          document.msExitFullscreen;
+        if (typeof exit === "function") {
+          const p = exit.call(document);
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+      }
+    } catch (err) {}
+    setTimeout(syncFullscreenButtons, 80);
+  }
+
+  window.toggleDojoFullscreen = toggleFullscreenAndLandscape;
   window.median_library_ready = applyNativeWrapperSettings;
   window.gonative_library_ready = applyNativeWrapperSettings;
-  window.addEventListener("DOMContentLoaded", applyNativeWrapperSettings);
+  window.median_app_resumed = applyNativeWrapperSettings;
+  window.gonative_app_resumed = applyNativeWrapperSettings;
+
+  window.addEventListener("DOMContentLoaded", function () {
+    applyNativeWrapperSettings();
+    ["btn-fullscreen", "menu-fullscreen-btn", "pause-fs-btn"].forEach(function (id) {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", toggleFullscreenAndLandscape);
+    });
+  });
   window.addEventListener("load", applyNativeWrapperSettings);
   document.addEventListener("pointerdown", applyNativeWrapperSettings, { once: true, passive: true });
+  document.addEventListener("fullscreenchange", syncFullscreenButtons);
+  document.addEventListener("webkitfullscreenchange", syncFullscreenButtons);
 
   // Restrict external / unauthorized navigation inside WebView
   document.addEventListener("click", (e) => {
@@ -1685,11 +2040,6 @@
   const mTouchSp = document.getElementById('m-touch-sp');
   const mTouchSuKey = document.getElementById('m-touch-su-key');
   const mTouchSu = document.getElementById('m-touch-su');
-  const mKeyJump = document.getElementById('m-key-jump');
-  const mKeyKick = document.getElementById('m-key-kick');
-  const mKeySpin = document.getElementById('m-key-spin');
-  const mKeySp = document.getElementById('m-key-sp');
-  const mKeySu = document.getElementById('m-key-su');
 
   const unlockBannerEl = document.getElementById('unlock-banner');
   const storyModal = document.getElementById('story-modal');
@@ -1879,6 +2229,8 @@
   let touchOverlayEnabled = isTouchDevice;
   btnStickToggle.classList.toggle('active-toggle', touchOverlayEnabled);
 
+  const practicePanelEl = document.getElementById('practice-panel');
+
   function syncTouchVisibility() {
     const anyOverlayOpen =
       !overlay.classList.contains('hidden') ||
@@ -1889,6 +2241,13 @@
     touchControlsEl.classList.toggle('hidden', !(touchOverlayEnabled && inFight));
     if (hudEl) {
       hudEl.classList.toggle('hidden', anyOverlayOpen || state === 'menu');
+    }
+    if (practicePanelEl) {
+      practicePanelEl.classList.toggle('hidden', !(gameMode === 'practice' && inFight));
+    }
+    const pausePracBtn = document.getElementById('pause-practice-btn');
+    if (pausePracBtn) {
+      pausePracBtn.textContent = gameMode === 'practice' ? 'EXIT PRACTICE → VERSUS' : 'PRACTICE MODE';
     }
   }
 
@@ -1939,9 +2298,11 @@
     btnSuperEl.textContent = suBtnLabel;
     const btnRyuStepEl = document.getElementById('btn-ryu-step');
     if (btnRyuStepEl) btnRyuStepEl.classList.toggle('hidden', c1.id !== 'ryu');
+    const btnRyuTransformEl = document.getElementById('btn-ryu-transform');
+    if (btnRyuTransformEl) btnRyuTransformEl.classList.toggle('hidden', c1.id !== 'ryu');
 
     modalFighterSub.textContent = `ACTIVE FIGHTER: ${c1.name} // ${c1.tag}`;
-    mTouchDash.textContent = c1.id === 'hanuman' ? 'Sky Blitz Air-Dash' : (c1.id === 'kuro' ? '3× Multi-Air Dash (Shift / Flick)' : (c1.id === 'fighter' ? 'Flash Step Lightning Dash (Lv.3+)' : 'Quick Dash'));
+    mTouchDash.textContent = c1.id === 'hanuman' ? 'Sky Blitz Air-Dash' : (c1.id === 'kuro' ? '3× Multi-Air Dash (Flick Stick)' : (c1.id === 'fighter' ? 'Flash Step Lightning Dash (Lv.3+)' : 'Quick Dash'));
     mTouchJump.textContent = (c1.id === 'hanuman' || (c1.id === 'fighter' && fLv >= 5)) ? 'Jump & 360° Sky Flight' : 'Jump';
     mTouchKick.textContent = c1.id === 'hanuman' ? 'Jab → Jab → Gada Smash / Air Dive' : 'Tap Combo (Jab→Jab→Kick) / Air Kick';
     mTouchSpin.textContent = c1.id === 'hanuman' ? 'Gada & Tail Whip 360°' : '360° Spin Kick';
@@ -1949,12 +2310,6 @@
     mTouchSp.textContent = c1.specialName;
     mTouchSuKey.textContent = suBtnLabel;
     mTouchSu.textContent = c1.superName;
-
-    mKeyJump.textContent = (c1.id === 'hanuman' || (c1.id === 'fighter' && fLv >= 5)) ? 'Jump (+Hold to Fly)' : 'Jump';
-    mKeyKick.textContent = c1.id === 'hanuman' ? 'Gada Strike / Meteor Dive' : 'High Kick / Air Kick';
-    mKeySpin.textContent = c1.id === 'hanuman' ? 'Gada & Tail Whip 360°' : '360° Spin Kick';
-    mKeySp.textContent = c1.specialName;
-    mKeySu.textContent = c1.superName;
 
     document.querySelectorAll('.char-btn').forEach((btn) => {
       const side = btn.dataset.side;
@@ -2009,6 +2364,372 @@
   let gameMode = 'versus';
   let activeStoryStage = 1;
 
+  // =====================================================
+  // PRACTICE MODE & INTERACTIVE CHARACTER TUTORIALS
+  // =====================================================
+  const PRACTICE_DUMMY_MODES = ['stand', 'block', 'jump', 'spar'];
+  const PRACTICE_DUMMY_LABELS = {
+    stand: 'DUMMY: STAND',
+    block: 'DUMMY: BLOCK',
+    jump:  'DUMMY: JUMP',
+    spar:  'DUMMY: SPAR AI'
+  };
+  let practiceDummyMode = 'stand';
+  let practiceGuideOn = true;
+  let practiceStepIdx = 0;
+  let practiceStepDoneTimer = 0;
+  let practiceDummyRegenDelay = 0;
+  let practiceWalkFrames = 0;
+  let practiceFlyFrames = 0;
+
+  function buildPracticeLessons(charId) {
+    const c = ROSTER[charId] || ROSTER.fighter;
+    const lessons = [
+      {
+        id: 'move',
+        title: 'Tilt the 360° Stick ◀ or ▶ to Walk & Sprint',
+        sub: 'Tilt lightly for footwork or push fully to sprint toward your opponent.'
+      },
+      {
+        id: 'dash',
+        title: charId === 'kuro'
+          ? 'Flick Stick ◀ / ▶ (Up to 3× in Mid-Air!) for Shadow Dash'
+          : (charId === 'hanuman'
+              ? 'Flick Stick ◀ / ▶ in Mid-Air or Ground for Sky Blitz Dash'
+              : (charId === 'fighter'
+                  ? 'Flick Stick ◀ / ▶ on Ground or Mid-Air for Flash Step Dash'
+                  : 'Quick-Flick the Stick ◀ or ▶ to Burst Dash')),
+        sub: charId === 'kuro'
+          ? 'Kuro can chain 3 lightning-fast air dashes that slice through enemies!'
+          : (charId === 'hanuman'
+              ? 'Hanuman’s Sky Blitz smashes through normal projectiles with golden armor.'
+              : 'Dashing closes distance fast or dodges incoming attacks.')
+      },
+      {
+        id: 'combo',
+        title: charId === 'hanuman'
+          ? 'Tap ATK 3× for Jab → Jab → Golden Gada Smash!'
+          : 'Tap ATK 3× for a 1–2–3 Jab → Jab → High Kick Combo!',
+        sub: 'Land 3 kicks on an opponent away from the wall to trigger a 13ft 3RD KICK launch!'
+      },
+      {
+        id: 'spin',
+        title: charId === 'hanuman'
+          ? 'Tap SPIN for 360° Tail & Golden Gada Whip'
+          : 'Tap SPIN for a 360° Knockdown Spin Kick',
+        sub: 'Heavy knockdown attack that sends the opponent flying across the wet dojo floor.'
+      }
+    ];
+
+    if (charId === 'hanuman') {
+      lessons.push(
+        {
+          id: 'fly',
+          title: 'Push Stick ▲ to Jump & Hold ▲ for 360° Wind Flight!',
+          sub: 'Steer freely in 360° through the storm clouds while flying, or pull ▼ + ATK for Meteor Dive!'
+        },
+        {
+          id: 'special',
+          title: 'Tap VAJRA to Unleash Vajra Shockwave',
+          sub: 'Fires a golden lightning wave along the floor—or aimed diagonally from the sky!'
+        },
+        {
+          id: 'super',
+          title: 'Tap SMASH (Auto-Charged!) for Sky-Drop Maha Vajra!',
+          sub: 'Leaps into the storm clouds, tracks the opponent, and drops a 50-DMG lightning slam!'
+        }
+      );
+    } else if (charId === 'fighter') {
+      lessons.push(
+        {
+          id: 'fly',
+          title: 'Push Stick ▲ & Hold ▲ to Test Lv.6 Storm Sky Flight!',
+          sub: 'In Practice Mode, Fighter is boosted to Peak Lv.6 with 2× Air Dash, Twin Sparks & 360° Flight.'
+        },
+        {
+          id: 'special',
+          title: 'Tap PIERCE to Fire Twin Rain Pierce Lightning Bolts',
+          sub: 'Fast twin electric bolts that angle automatically toward airborne opponents.'
+        },
+        {
+          id: 'super',
+          title: 'Tap BOLT (Auto-Charged!) for Heaven-Splitting Bolt!',
+          sub: 'Calls down 3 cascading pillars of sky lightning across the arena!'
+        }
+      );
+    } else if (charId === 'ryu') {
+      lessons.push(
+        {
+          id: 'fly',
+          title: 'Push Stick ▲ to Jump & Hold ▲ for Dragon Flight!',
+          sub: 'Ryu can hover and fly across the dojo roof while firing Dragon Flames.'
+        },
+        {
+          id: 'special',
+          title: 'Tap FLAME for Homing Dragon Flame, or STEP to Teleport!',
+          sub: 'Dragon Flame curves toward your rival; Shadow Step teleports right behind their back!'
+        },
+        {
+          id: 'ryu_form',
+          title: 'Hold FORM Button to Unleash Golden Dragon Form!',
+          sub: 'Restores HP & Stamina, turns Ryu’s hair golden, and boosts all damage by 1.4×!'
+        }
+      );
+    } else if (charId === 'kuro') {
+      lessons.push(
+        {
+          id: 'airkick',
+          title: 'Push Stick ▲ to Jump, Then Tap ATK for Shinobi Air Kick',
+          sub: 'Combine Triple Air-Dash + Air Kick to strike from unpredictable angles.'
+        },
+        {
+          id: 'special',
+          title: 'Tap KUNAI to Throw a 3-Way Shadow Kunai Fan',
+          sub: 'Throws 3 glowing cyber-kunai in a spread to catch jumpers and runners.'
+        },
+        {
+          id: 'super',
+          title: 'Tap VOID (Auto-Charged!) for Phantom Void Beam!',
+          sub: 'Channels a massive purple-cyan shinobi beam that vaporizes incoming projectiles!'
+        }
+      );
+    } else if (charId === 'kamo') {
+      lessons.push(
+        {
+          id: 'airkick',
+          title: 'Push Stick ▲ to Jump, Then Tap ATK for Solar Air Kick',
+          sub: 'Kamo has ultra-fast sprint acceleration and crisp aerial kicks.'
+        },
+        {
+          id: 'special',
+          title: 'Tap ORBS to Fire Twin Solar Orbs',
+          sub: 'Launches two staggered golden orbs that pressure shields and combos.'
+        },
+        {
+          id: 'super',
+          title: 'Tap BEAM (Auto-Charged!) for Full-Screen Solar Beam!',
+          sub: 'Focuses solar energy and blasts a devastating beam across the entire dojo!'
+        }
+      );
+    } else if (charId === 'nishal') {
+      lessons.push(
+        {
+          id: 'airkick',
+          title: 'Push Stick ▲ to Jump, Then Tap ATK for Hoodie Air Kick',
+          sub: 'Great for jumping over low sweeps and countering with an aerial combo.'
+        },
+        {
+          id: 'special',
+          title: 'Tap ENERGY to Fire Cyan Storm Orb',
+          sub: 'Fast ranged ki projectile to zone opponents or extend combos.'
+        },
+        {
+          id: 'super',
+          title: 'Tap SUPER (Auto-Charged!) for Storm Breaker!',
+          sub: 'Launches a giant high-speed Storm Breaker sphere for massive knockdown damage!'
+        }
+      );
+    } else {
+      // Kai Mercer
+      lessons.push(
+        {
+          id: 'airkick',
+          title: 'Push Stick ▲ to Jump, Then Tap ATK for Wraps Air Kick',
+          sub: 'Jump over ground attacks and punish from the air.'
+        },
+        {
+          id: 'special',
+          title: 'Tap ENERGY to Fire Crimson Orb',
+          sub: 'Heavy crimson projectile that controls mid-range spacing.'
+        },
+        {
+          id: 'super',
+          title: 'Tap SUPER (Auto-Charged!) for Crimson Wave!',
+          sub: 'Unleashes an explosive 30-DMG Crimson Wave across the dojo!'
+        }
+      );
+    }
+    return lessons;
+  }
+
+  let practiceLessons = [];
+
+  function renderPracticeLessonUI() {
+    const cardEl = document.getElementById('prac-lesson-card');
+    const kickerEl = document.getElementById('prac-step-kicker');
+    const titleEl = document.getElementById('prac-step-title');
+    const subEl = document.getElementById('prac-step-sub');
+    const guideBtn = document.getElementById('prac-guide-toggle');
+    const dummyBtn = document.getElementById('prac-dummy-btn');
+
+    if (guideBtn) guideBtn.textContent = practiceGuideOn ? 'GUIDE: ON' : 'GUIDE: OFF';
+    if (dummyBtn) dummyBtn.textContent = PRACTICE_DUMMY_LABELS[practiceDummyMode] || 'DUMMY: STAND';
+
+    document.querySelectorAll('.prac-chip[data-pchar]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.pchar === p1CharId);
+    });
+
+    if (!cardEl) return;
+    cardEl.classList.toggle('hidden', !practiceGuideOn);
+    if (!practiceLessons.length) practiceLessons = buildPracticeLessons(p1CharId);
+
+    if (practiceStepIdx >= practiceLessons.length) {
+      cardEl.classList.add('done');
+      kickerEl.textContent = `★ ${ROSTER[p1CharId].name} MASTERED! • FREE PRACTICE`;
+      titleEl.textContent = 'All 7 Moves Completed! Tap another fighter above or switch DUMMY to SPAR AI.';
+      subEl.textContent = 'Stamina & Super recharge automatically so you can freely chain any combo.';
+      return;
+    }
+
+    const cur = practiceLessons[practiceStepIdx];
+    cardEl.classList.toggle('done', practiceStepDoneTimer > 0);
+    kickerEl.textContent = practiceStepDoneTimer > 0
+      ? `✓ NICE! LESSON ${practiceStepIdx + 1} / ${practiceLessons.length} COMPLETE`
+      : `${ROSTER[p1CharId].name} TRAINING • LESSON ${practiceStepIdx + 1} / ${practiceLessons.length}`;
+    titleEl.textContent = cur.title;
+    subEl.textContent = cur.sub;
+  }
+
+  function resetPracticeCharacter(newCharId) {
+    if (newCharId && ROSTER[newCharId]) {
+      p1CharId = newCharId;
+      if (p2CharId === p1CharId) {
+        p2CharId = p1CharId === 'kai' ? 'nishal' : 'kai';
+      }
+    }
+    practiceLessons = buildPracticeLessons(p1CharId);
+    practiceStepIdx = 0;
+    practiceStepDoneTimer = 0;
+    practiceWalkFrames = 0;
+    practiceFlyFrames = 0;
+    p1 = createFighter({ slot: 'p1', charId: p1CharId, isPlayer: true, x: 340, facing: 1 });
+    p2 = createFighter({ slot: 'p2', charId: p2CharId, isPlayer: false, x: 880, facing: -1 });
+    p1.superMeter = 100;
+    p2.superMeter = 0;
+    energyBalls.length = 0;
+    beams.length = 0;
+    shockwaves.length = 0;
+    skyBolts.length = 0;
+    resetCombos();
+    refreshSelectionUI();
+    updateRoundLabel();
+    renderPracticeLessonUI();
+    triggerBanner(`PRACTICE: ${ROSTER[p1CharId].name}`, 38);
+  }
+
+  function startPracticeMode() {
+    gameMode = 'practice';
+    paused = false;
+    pauseOverlay.classList.add('hidden');
+    storyModal.classList.add('hidden');
+    controlsModal.classList.add('hidden');
+    overlay.classList.add('hidden');
+    unlockBannerEl.classList.remove('show');
+    practiceDummyMode = 'stand';
+    practiceGuideOn = true;
+    try { initAudio(); } catch (e) {}
+    p1Rounds = 0;
+    p2Rounds = 0;
+    roundNum = 1;
+    startRound();
+    p1.superMeter = 100;
+    practiceLessons = buildPracticeLessons(p1CharId);
+    practiceStepIdx = 0;
+    practiceStepDoneTimer = 0;
+    practiceWalkFrames = 0;
+    practiceFlyFrames = 0;
+    renderPracticeLessonUI();
+    syncTouchVisibility();
+    triggerBanner(`DOJO TRAINING — ${ROSTER[p1CharId].name}`, 55);
+  }
+
+  function advancePracticeStep() {
+    if (!practiceLessons.length) return;
+    playHealChime();
+    spawnSparks(p1.x, p1.y - 95, '#4ade80', 16);
+    spawnPopup(p1.x, p1.y - 150, 'LESSON CLEAR! ✓', '#4ade80', 19);
+    practiceStepDoneTimer = 38;
+    renderPracticeLessonUI();
+  }
+
+  function checkPracticeProgress(dtScale) {
+    if (gameMode !== 'practice' || !practiceLessons.length) return;
+
+    // Infinite player resources & fast Super refill so powers can be practiced nonstop
+    p1.hp = p1.maxHp;
+    if (!p1.flying) {
+      p1.stamina = Math.min(100, p1.stamina + 1.45 * dtScale);
+    } else {
+      p1.stamina = Math.max(45, p1.stamina);
+    }
+    if (p1.charId === 'ryu' && p1.rkState && !p1.flying) {
+      p1.rkState.stamina = Math.min(100, p1.rkState.stamina + 1.45 * dtScale);
+    }
+    if (!['super', 'beam_charge', 'beam_fire', 'vajra_leap', 'vajra_slam'].includes(p1.action)) {
+      p1.superMeter = Math.min(100, p1.superMeter + 2.4 * dtScale);
+    }
+
+    // Auto-refill Training Dummy HP after combo finishes so it never dies
+    if (p2.hp < p2.maxHp) {
+      if (combos.p1.timer <= 25 && !['hurt', 'knockdown', 'stun'].includes(p2.action)) {
+        practiceDummyRegenDelay += dtScale;
+        if (practiceDummyRegenDelay > 22) {
+          p2.hp = Math.min(p2.maxHp, p2.hp + 3.2 * dtScale);
+        }
+      } else {
+        practiceDummyRegenDelay = 0;
+      }
+    }
+    if (p2.hp <= 1) p2.hp = 1;
+
+    if (practiceStepDoneTimer > 0) {
+      practiceStepDoneTimer -= dtScale;
+      if (practiceStepDoneTimer <= 0) {
+        practiceStepDoneTimer = 0;
+        practiceStepIdx = Math.min(practiceLessons.length, practiceStepIdx + 1);
+        practiceWalkFrames = 0;
+        practiceFlyFrames = 0;
+        renderPracticeLessonUI();
+      }
+      return;
+    }
+
+    if (practiceStepIdx >= practiceLessons.length) return;
+    const cur = practiceLessons[practiceStepIdx];
+    let completed = false;
+
+    if (cur.id === 'move') {
+      if (['walk', 'run'].includes(p1.action) && Math.abs(p1.vx) > 1.2) {
+        practiceWalkFrames += dtScale;
+        if (practiceWalkFrames >= 18) completed = true;
+      }
+    } else if (cur.id === 'dash') {
+      if (p1.action === 'dash') completed = true;
+    } else if (cur.id === 'combo') {
+      if (p1.action === 'kick' || combos.p1.hits >= 3) completed = true;
+    } else if (cur.id === 'spin') {
+      if (p1.action === 'roundkick') completed = true;
+    } else if (cur.id === 'fly') {
+      if (p1.flying) {
+        practiceFlyFrames += dtScale;
+        if (practiceFlyFrames >= 16) completed = true;
+      }
+    } else if (cur.id === 'airkick') {
+      if (p1.action === 'airkick' || (p1.y < FLOOR_Y - 25 && p1.action === 'kick')) completed = true;
+    } else if (cur.id === 'special') {
+      if (p1.action === 'cast') completed = true;
+      if (p1.charId === 'ryu' && p1.rkState && (p1.rkState.shadowStepCd > 50 || p1.rkState.dragonFlameCd > 10)) completed = true;
+    } else if (cur.id === 'super') {
+      if (['super', 'beam_charge', 'beam_fire', 'vajra_leap', 'vajra_slam'].includes(p1.action)) completed = true;
+    } else if (cur.id === 'ryu_form') {
+      if (p1.transformed || (p1.rkState && p1.rkState.transformed)) completed = true;
+    }
+
+    if (completed) {
+      advancePracticeStep();
+    }
+  }
+
   function loadStory() {
     try {
       const saved = JSON.parse(localStorage.getItem('dojo_rain_story_v2'));
@@ -2022,6 +2743,7 @@
   }
 
   function getFighterLevel() {
+    if (gameMode === 'practice') return 6;
     return Math.max(1, Math.min(6, storyData.clearedStage + 1));
   }
   function getFighterStats() {
@@ -2114,6 +2836,90 @@
     refreshSelectionUI();
     renderStoryModal();
   });
+
+  const openPracticeBtn = document.getElementById('open-practice-btn');
+  const pausePracticeBtn = document.getElementById('pause-practice-btn');
+  const pracDummyBtn = document.getElementById('prac-dummy-btn');
+  const pracGuideToggleBtn = document.getElementById('prac-guide-toggle');
+  const pracResetBtn = document.getElementById('prac-reset-btn');
+  const pracPrevStepBtn = document.getElementById('prac-prev-step');
+  const pracNextStepBtn = document.getElementById('prac-next-step');
+
+  if (openPracticeBtn) {
+    openPracticeBtn.addEventListener('click', () => {
+      try {
+        if (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.lock === 'function') {
+          const p = screen.orientation.lock('landscape');
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      } catch (e) {}
+      startPracticeMode();
+    });
+  }
+
+  if (pausePracticeBtn) {
+    pausePracticeBtn.addEventListener('click', () => {
+      if (gameMode === 'practice') {
+        gameMode = 'versus';
+        paused = false;
+        pauseOverlay.classList.add('hidden');
+        btnPause.textContent = '⏸';
+        resetMatch();
+      } else {
+        startPracticeMode();
+      }
+    });
+  }
+
+  document.querySelectorAll('.prac-chip[data-pchar]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      resetPracticeCharacter(btn.dataset.pchar);
+    });
+  });
+
+  if (pracDummyBtn) {
+    pracDummyBtn.addEventListener('click', () => {
+      const idx = PRACTICE_DUMMY_MODES.indexOf(practiceDummyMode);
+      practiceDummyMode = PRACTICE_DUMMY_MODES[(idx + 1) % PRACTICE_DUMMY_MODES.length];
+      p2.shield = false;
+      p2.aiMode = 'fight';
+      renderPracticeLessonUI();
+      spawnPopup(p2.x, p2.y - 145, PRACTICE_DUMMY_LABELS[practiceDummyMode], '#fde047', 16);
+    });
+  }
+
+  if (pracGuideToggleBtn) {
+    pracGuideToggleBtn.addEventListener('click', () => {
+      practiceGuideOn = !practiceGuideOn;
+      renderPracticeLessonUI();
+    });
+  }
+
+  if (pracResetBtn) {
+    pracResetBtn.addEventListener('click', () => {
+      resetPracticeCharacter(p1CharId);
+    });
+  }
+
+  if (pracPrevStepBtn) {
+    pracPrevStepBtn.addEventListener('click', () => {
+      practiceStepDoneTimer = 0;
+      practiceStepIdx = Math.max(0, practiceStepIdx - 1);
+      renderPracticeLessonUI();
+    });
+  }
+
+  if (pracNextStepBtn) {
+    pracNextStepBtn.addEventListener('click', () => {
+      practiceStepDoneTimer = 0;
+      if (practiceStepIdx < practiceLessons.length) {
+        practiceStepIdx += 1;
+      } else {
+        practiceStepIdx = 0;
+      }
+      renderPracticeLessonUI();
+    });
+  }
 
   function loadStats() {
     try {
@@ -2652,7 +3458,8 @@
     roundkick: false,
     energy: false,
     super: false,
-    ryu_step: false
+    ryu_step: false,
+    ryu_transform: false
   };
   let strikeComboStep = 0;
   let strikeComboTimer = 0;
@@ -4060,6 +4867,10 @@
 
   function updateRoundLabel() {
     if (state === 'menu') { roundLabelEl.textContent = 'BEST OF 3'; return; }
+    if (gameMode === 'practice') {
+      roundLabelEl.textContent = 'PRACTICE DOJO';
+      return;
+    }
     const prefix = gameMode === 'story' ? `STAGE ${activeStoryStage} • ` : '';
     if (p1Rounds === ROUNDS_TO_WIN - 1 && p2Rounds === ROUNDS_TO_WIN - 1) {
       roundLabelEl.textContent = `${prefix}FINAL ROUND`;
@@ -4106,8 +4917,13 @@
     syncTouchVisibility();
     playBell();
 
-    const isFinal = p1Rounds === ROUNDS_TO_WIN - 1 && p2Rounds === ROUNDS_TO_WIN - 1;
-    triggerBanner(isFinal ? 'FINAL ROUND — FIGHT!' : `ROUND ${roundNum} — FIGHT!`, 65);
+    if (gameMode === 'practice') {
+      p1.superMeter = 100;
+      triggerBanner(`PRACTICE — ${ROSTER[p1CharId].name}`, 50);
+    } else {
+      const isFinal = p1Rounds === ROUNDS_TO_WIN - 1 && p2Rounds === ROUNDS_TO_WIN - 1;
+      triggerBanner(isFinal ? 'FINAL ROUND — FIGHT!' : `ROUND ${roundNum} — FIGHT!`, 65);
+    }
   }
 
   function resetMatch() {
@@ -4168,6 +4984,7 @@
       }
 
       if (
+        gameMode !== 'practice' &&
         f.aiMode === 'fight' &&
         f.retreatCd <= 0 &&
         f.hp > 0 &&
@@ -4779,6 +5596,35 @@
 
     const busy = ['punch', 'kick', 'roundkick', 'dash', 'meteor_dive', 'hurt', 'stun', 'knockdown', 'cast', 'super', 'beam_charge', 'beam_fire', 'vajra_leap', 'vajra_slam'].includes(f.action);
     const grounded = f.y >= FLOOR_Y;
+
+    if (gameMode === 'practice' && practiceDummyMode !== 'spar') {
+      f.aiMode = 'fight';
+      f.stamina = 100;
+      if (busy) {
+        if (f.action === 'knockdown') f.vx *= (f.y < FLOOR_Y ? 0.95 : 0.85);
+        else f.vx *= 0.88;
+        return;
+      }
+      f.facing = opp.x >= f.x ? 1 : -1;
+      stepSmoothHorizontal(f, 0, 0, dtScale);
+      if (practiceDummyMode === 'block') {
+        f.shield = true;
+        f.parryWindow = 0;
+        f.action = 'shield';
+      } else if (practiceDummyMode === 'jump') {
+        f.shield = false;
+        if (grounded) {
+          f.vy = -15.8;
+          startAction(f, 'jump', 14);
+        } else {
+          f.action = 'jump';
+        }
+      } else {
+        f.shield = false;
+        f.action = grounded ? 'idle' : 'jump';
+      }
+      return;
+    }
 
     if (f.aiMode === 'retreat') {
       f.shield = false; f.shieldTimer = 0; f.flying = false;
@@ -6741,7 +7587,7 @@
     superP1El.classList.toggle('ready', p1.superMeter >= 100);
     superP2El.style.width = `${p2.superMeter}%`;
     superP2El.classList.toggle('ready', p2.superMeter >= 100);
-    timerEl.textContent = Math.max(0, Math.ceil(timeLeft));
+    timerEl.textContent = gameMode === 'practice' ? '∞' : Math.max(0, Math.ceil(timeLeft));
 
     p1PipEls.forEach((pip, i) => pip.classList.toggle('won', i < p1Rounds));
     p2PipEls.forEach((pip, i) => pip.classList.toggle('won', i < p2Rounds));
@@ -6753,8 +7599,14 @@
     if (btnEnergyEl) btnEnergyEl.classList.toggle('cooldown', p1.energyCd > 0 || p1.stamina < 16);
     if (btnRoundkickEl) btnRoundkickEl.classList.toggle('cooldown', p1.roundkickCd > 0 || p1.stamina < 18);
     if (btnSuperEl) {
-      btnSuperEl.classList.toggle('cooldown', p1.superMeter < 100);
-      btnSuperEl.classList.toggle('ready', p1.superMeter >= 100);
+      if (p1.charId === 'ryu') {
+        const stepCd = (p1.rkState && p1.rkState.shadowStepCd) || 0;
+        btnSuperEl.classList.toggle('cooldown', stepCd > 0 || p1.stamina < 18);
+        btnSuperEl.classList.toggle('ready', stepCd <= 0 && p1.stamina >= 18);
+      } else {
+        btnSuperEl.classList.toggle('cooldown', p1.superMeter < 100);
+        btnSuperEl.classList.toggle('ready', p1.superMeter >= 100);
+      }
     }
   }
 
@@ -6804,15 +7656,17 @@
       }
 
       if (state === 'fight') {
-        timerAccum += dt / 60;
-        if (timerAccum >= 1) {
-          const ticks = Math.floor(timerAccum);
-          timerAccum -= ticks;
-          timeLeft = Math.max(0, timeLeft - ticks);
-          if (timeLeft === 0) {
-            if (p1.hp / p1.maxHp > p2.hp / p2.maxHp) endRound('p1');
-            else if (p2.hp / p2.maxHp > p1.hp / p1.maxHp) endRound('p2');
-            else endRound('draw');
+        if (gameMode !== 'practice') {
+          timerAccum += dt / 60;
+          if (timerAccum >= 1) {
+            const ticks = Math.floor(timerAccum);
+            timerAccum -= ticks;
+            timeLeft = Math.max(0, timeLeft - ticks);
+            if (timeLeft === 0) {
+              if (p1.hp / p1.maxHp > p2.hp / p2.maxHp) endRound('p1');
+              else if (p2.hp / p2.maxHp > p1.hp / p1.maxHp) endRound('p2');
+              else endRound('draw');
+            }
           }
         }
         if (state === 'fight' && simActive) {
@@ -6826,7 +7680,7 @@
           const ryuDown = Boolean(keys['s'] || keys['arrowdown'] || (stick.active && stick.mag > 0.16 && stick.y > 0.42));
           const ryuStepPressed = Boolean(keys['q'] || touchState.ryu_step || touchState.super);
           const ryuFlamePressed = Boolean(keys['e'] || touchState.energy);
-          const ryuTransformHeld = Boolean(keys['t']);
+          const ryuTransformHeld = Boolean(keys['t'] || touchState.ryu_transform);
 
           for (const fighter of [p1, p2]) {
             if (!fighter || fighter.charId !== 'ryu' || typeof window.RyuKazan === 'undefined') continue;
@@ -6871,7 +7725,7 @@
             let aiTransformHeld = false;
             let aiMeleeAction = null;
 
-            if (!isHuman && opp && !busyRk) {
+            if (!isHuman && opp && !busyRk && !(gameMode === 'practice' && practiceDummyMode !== 'spar')) {
               const distX = Math.abs(opp.x - fighter.x);
               const distY = Math.abs(opp.y - fighter.y);
               const toOppDir = opp.x >= fighter.x ? 1 : -1;
@@ -7155,10 +8009,14 @@
           updateEnergyBalls(dtScale);
           updateBeams(dtScale);
           updateShockwaves(dtScale);
-          // QA Fix: Check simultaneous double knock-out BEFORE single-side KO checks
-          if (p1.hp <= 0 && p2.hp <= 0) endRound('draw');
-          else if (p1.hp <= 0) endRound('p2');
-          else if (p2.hp <= 0) endRound('p1');
+          if (gameMode === 'practice') {
+            checkPracticeProgress(dtScale);
+          } else {
+            // QA Fix: Check simultaneous double knock-out BEFORE single-side KO checks
+            if (p1.hp <= 0 && p2.hp <= 0) endRound('draw');
+            else if (p1.hp <= 0) endRound('p2');
+            else if (p2.hp <= 0) endRound('p1');
+          }
         }
       } else if (state === 'round_over') {
         if (simActive) { applyPhysics(p1, dtScale); applyPhysics(p2, dtScale); }
